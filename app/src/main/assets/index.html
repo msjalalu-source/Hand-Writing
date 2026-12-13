@@ -27,7 +27,7 @@ body{background:#fff}
 </div>
 <textarea id="txt" rows="2"></textarea>
 <div id="set">
-<label><input type="checkbox" id="fade"> নিচের লাইনে ডট কমবে</label>
+<label><input type="checkbox" id="fade"> নিচের লাইনে ডট কমবে</label><br><label><input type="checkbox" id="mg"> মার্জিন ও উপরে-নিচের লেখা</label>
 <div class="row">কমার গতি <input type="range" id="spd" min="0" max="100" style="flex:1"></div>
 <div class="row">বাংলা ফন্ট <select id="fb"></select></div>
 <div class="row">ইংরেজি ফন্ট <select id="fe"></select></div>
@@ -37,13 +37,13 @@ body{background:#fff}
 <div id="sheetBox"><svg id="sheet" viewBox="0 0 210 297"></svg></div>
 <script>
 var A=window.Android;
-var S={lang:'bn',fade:true,spd:50,fb:'Atma.ttf',fe:'PatrickHand.ttf',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'I love to read books and draw pictures.'};
+var S={lang:'bn',fade:true,margin:true,spd:50,fb:'Atma.ttf',fe:'PatrickHand.ttf',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'I love to read books and draw pictures.'};
 try{var sv=JSON.parse(localStorage.getItem('hw')||'{}');for(var k in sv){S[k]=sv[k]}}catch(e){}
 function save(){try{localStorage.setItem('hw',JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function fam(n){var h=0;for(var i=0;i<n.length;i++){h=(h*31+n.charCodeAt(i))|0}return 'F'+(h>>>0)}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function ln(y,c){return '<line x1="10" y1="'+y+'" x2="200" y2="'+y+'" stroke="'+c+'" stroke-width="0.3"/>'}
+function ln(y,c){return '<line x1="'+X0+'" y1="'+y+'" x2="200" y2="'+y+'" stroke="'+c+'" stroke-width="0.3"/>'}
 var loaded={};
 function loadFont(n,cb){
 if(!n||!A||loaded[n]){cb();return}
@@ -64,31 +64,47 @@ function draw(){
 var bn=S.lang==='bn',fn=bn?S.fb:S.fe,txt=bn?S.tb:S.te;
 loadFont(fn,function(){render(bn,fn,txt)});
 }
+var X0=10;
 function render(bn,fn,txt){
-var svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',pitch=bn?18:19.5;
+var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',pitch=18,top=M?20:8;
+X0=M?16:10;
 var step=S.fade?S.spd/100*0.36:0,defs='',tx='';
 var family=(fn?fam(fn)+',':'')+(bn?"'Noto Sans Bengali',sans-serif":"Arial,sans-serif");
-var fs=bn?11.5:9.5;
+var fs=bn?11.5:9.5,tx0=M?18:12,lim=M?180:186;
 for(var i=0;i<14;i++){
-var y=8+i*pitch;
+var y=top+i*pitch;
 if(bn){h+=ln(y,'#4a78ad')+ln(y+5,'#4a78ad')}
-else{h+=ln(y,'#7b6fc4')+ln(y+6.5,'#7b6fc4')+ln(y+13,'#d9708a')}
+else{h+=ln(y,'#7b6fc4')+ln(y+6,'#7b6fc4')+ln(y+12,'#d9708a')}
 if(i<13&&txt){
 var sp=0.6+i*step;
 defs+='<pattern id="d'+i+'" width="'+sp+'" height="'+sp+'" patternUnits="userSpaceOnUse"><circle cx="'+(sp/2)+'" cy="'+(sp/2)+'" r="0.19" fill="#333"/></pattern>';
-tx+='<text class="t" x="12" y="'+(y+(bn?16.2:12.7))+'" fill="url(#d'+i+')">'+esc(txt)+'</text>';
+tx+='<text class="t" x="'+tx0+'" y="'+(y+(bn?16.2:11.7))+'" fill="url(#d'+i+')">'+esc(txt)+'</text>';
 }
 }
-h+=ln(8+14*pitch,bn?'#4a78ad':'#7b6fc4');
+var endY=top+14*pitch;
+h+=ln(endY,bn?'#4a78ad':'#7b6fc4');
+if(M){
+var hf="'Noto Sans Bengali',Arial,sans-serif";
+h+='<line x1="10" y1="17" x2="200" y2="17" stroke="#777" stroke-width="0.3"/>';
+h+='<line x1="13" y1="17" x2="13" y2="'+(endY+2)+'" stroke="#777" stroke-width="0.3"/>';
+h+='<line x1="14.2" y1="17" x2="14.2" y2="'+(endY+2)+'" stroke="#777" stroke-width="0.3"/>';
+h+='<g font-family="'+hf+'" font-size="3.6" fill="#222">';
+h+='<text x="16" y="13.5">'+(bn?'পড়ি ও লিখি':'Read and Write')+'</text>';
+h+='<text x="198" y="13.5" text-anchor="end">'+(bn?'তারিখ: ....................':'Date: ....................')+'</text>';
+h+='<text x="16" y="'+(endY+10)+'">'+(bn?'শিক্ষকের মন্তব্য: মোটামুটি / ভালো / খুব ভালো / চমৎকার':"Teacher's comment: Fair / Good / Very Good / Excellent")+'</text>';
+h+='<text x="198" y="'+(endY+17)+'" text-anchor="end">'+(bn?'শিক্ষকের স্বাক্ষর ও তারিখ':"Teacher's signature and date")+'</text>';
+h+='</g>';
+}
 svg.innerHTML='<defs>'+defs+'</defs>'+h+'<g id="g" font-family="'+family+'" font-size="'+fs+'">'+tx+'</g>';
 var t=svg.querySelector('.t');
-if(t){var w=t.getComputedTextLength();if(w>186){$('g').setAttribute('font-size',fs*186/w)}}
+if(t){var w=t.getComputedTextLength();if(w>lim){$('g').setAttribute('font-size',fs*lim/w)}}
 }
+
 function ui(){
 $('tb').className=S.lang==='bn'?'p':'';
 $('te').className=S.lang==='en'?'p':'';
 $('txt').value=S.lang==='bn'?S.tb:S.te;
-$('fade').checked=S.fade;
+$('fade').checked=S.fade;$('mg').checked=S.margin;
 $('spd').value=S.spd;
 fill($('fb'),S.fb,'bn');fill($('fe'),S.fe,'en');
 }
@@ -97,6 +113,7 @@ $('te').onclick=function(){S.lang='en';save();ui();draw()};
 $('txt').oninput=function(){S[S.lang==='bn'?'tb':'te']=this.value;save();draw()};
 $('gear').onclick=function(){var s=$('set');s.style.display=s.style.display==='block'?'none':'block'};
 $('fade').onchange=function(){S.fade=this.checked;save();draw()};
+$('mg').onchange=function(){S.margin=this.checked;save();draw()};
 $('spd').oninput=function(){S.spd=+this.value;save();draw()};
 $('fb').onchange=function(){S.fb=this.value;save();draw()};
 $('fe').onchange=function(){S.fe=this.value;save();draw()};
