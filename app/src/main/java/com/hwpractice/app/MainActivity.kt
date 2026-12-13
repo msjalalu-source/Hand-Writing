@@ -30,16 +30,22 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface
-        fun listFonts(): String {
+        fun listFonts(lang: String): String {
             val a = JSONArray()
+            val built = if (lang == "bn") listOf("Galada.ttf", "Atma.ttf") else listOf("DancingScript.ttf", "PatrickHand.ttf")
+            built.forEach { a.put(it) }
             (fontDir.listFiles() ?: emptyArray()).map { it.name }.sorted().forEach { a.put(it) }
             return a.toString()
         }
 
         @JavascriptInterface
         fun getFont(n: String): String {
-            val f = File(fontDir, File(n).name)
-            return if (f.exists()) Base64.encodeToString(f.readBytes(), Base64.NO_WRAP) else ""
+            val nm = File(n).name
+            val f = File(fontDir, nm)
+            if (f.exists()) return Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
+            return try {
+                assets.open("fonts/" + nm).use { Base64.encodeToString(it.readBytes(), Base64.NO_WRAP) }
+            } catch (e: Exception) { "" }
         }
 
         @JavascriptInterface

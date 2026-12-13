@@ -37,7 +37,7 @@ body{background:#fff}
 <div id="sheetBox"><svg id="sheet" viewBox="0 0 210 297"></svg></div>
 <script>
 var A=window.Android;
-var S={lang:'bn',fade:true,spd:50,fb:'',fe:'',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'I love to read books and draw pictures.'};
+var S={lang:'bn',fade:true,spd:50,fb:'Atma.ttf',fe:'PatrickHand.ttf',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'I love to read books and draw pictures.'};
 try{var sv=JSON.parse(localStorage.getItem('hw')||'{}');for(var k in sv){S[k]=sv[k]}}catch(e){}
 function save(){try{localStorage.setItem('hw',JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
@@ -54,11 +54,11 @@ var f=new FontFace(fam(n),u.buffer);
 f.load().then(function(){document.fonts.add(f);loaded[n]=1;cb()}).catch(function(){cb()});
 }catch(e){cb()}
 }
-function fonts(){try{return JSON.parse(A.listFonts())}catch(e){return[]}}
-function fill(sel,cur){
+function fonts(l){try{return JSON.parse(A.listFonts(l))}catch(e){return[]}}
+function fill(sel,cur,l){
 sel.innerHTML='';
 var o=document.createElement('option');o.value='';o.textContent='ডিফল্ট ফন্ট';sel.appendChild(o);
-fonts().forEach(function(n){var p=document.createElement('option');p.value=n;p.textContent=n;if(n===cur){p.selected=true}sel.appendChild(p)});
+fonts(l).forEach(function(n){var p=document.createElement('option');p.value=n;p.textContent=n.replace(/\.(ttf|otf)$/i,'');if(n===cur){p.selected=true}sel.appendChild(p)});
 }
 function draw(){
 var bn=S.lang==='bn',fn=bn?S.fb:S.fe,txt=bn?S.tb:S.te;
@@ -90,7 +90,7 @@ $('te').className=S.lang==='en'?'p':'';
 $('txt').value=S.lang==='bn'?S.tb:S.te;
 $('fade').checked=S.fade;
 $('spd').value=S.spd;
-fill($('fb'),S.fb);fill($('fe'),S.fe);
+fill($('fb'),S.fb,'bn');fill($('fe'),S.fe,'en');
 }
 $('tb').onclick=function(){S.lang='bn';save();ui();draw()};
 $('te').onclick=function(){S.lang='en';save();ui();draw()};
