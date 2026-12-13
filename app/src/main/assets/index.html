@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:#eef1f5;color:#222}
+.ui{padding:10px}
+.row{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap;align-items:center}
+button,select,textarea{font-size:16px;padding:8px;border:1px solid #bbb;border-radius:8px;background:#fff}
+button.p{background:#2f5f95;color:#fff;border:0}
+textarea{width:100%}
+#set{display:none;background:#fff;border-radius:10px;padding:10px;margin-top:8px}
+#sheetBox{padding:0 10px 20px}
+#sheet{width:100%;max-width:560px;margin:0 auto;background:#fff;display:block}
+@page{size:A4;margin:0}
+@media print{
+body{background:#fff}
+.ui{display:none!important}
+#sheetBox{padding:0}
+#sheet{width:210mm;height:297mm;max-width:none;margin:0}
+}
+</style></head><body>
+<div class="ui">
+<div class="row">
+<button id="tb">বাংলা</button><button id="te">English</button>
+<button id="gear">সেটিং</button><button id="pr" class="p">প্রিন্ট / PDF</button>
+</div>
+<textarea id="txt" rows="2"></textarea>
+<div id="set">
+<label><input type="checkbox" id="fade"> নিচের লাইনে ডট কমবে</label>
+<div class="row">কমার গতি <input type="range" id="spd" min="0" max="100" style="flex:1"></div>
+<div class="row">বাংলা ফন্ট <select id="fb"></select></div>
+<div class="row">ইংরেজি ফন্ট <select id="fe"></select></div>
+<div class="row"><button id="addf">ফন্ট যোগ করুন (ttf / otf / zip)</button></div>
+</div>
+</div>
+<div id="sheetBox"><svg id="sheet" viewBox="0 0 210 297"></svg></div>
+<script>
+var A=window.Android;
+var S={lang:'bn',fade:true,spd:50,fb:'',fe:'',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'I love to read books and draw pictures.'};
+try{var sv=JSON.parse(localStorage.getItem('hw')||'{}');for(var k in sv){S[k]=sv[k]}}catch(e){}
+function save(){try{localStorage.setItem('hw',JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function fam(n){var h=0;for(var i=0;i<n.length;i++){h=(h*31+n.charCodeAt(i))|0}return 'F'+(h>>>0)}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function ln(y,c){return '<line x1="10" y1="'+y+'" x2="200" y2="'+y+'" stroke="'+c+'" stroke-width="0.3"/>'}
+var loaded={};
+function loadFont(n,cb){
+if(!n||!A||loaded[n]){cb();return}
+try{
+var b=atob(A.getFont(n)),u=new Uint8Array(b.length);
+for(var i=0;i<b.length;i++){u[i]=b.charCodeAt(i)}
+var f=new FontFace(fam(n),u.buffer);
+f.load().then(function(){document.fonts.add(f);loaded[n]=1;cb()}).catch(function(){cb()});
+}catch(e){cb()}
+}
+function fonts(){try{return JSON.parse(A.listFonts())}catch(e){return[]}}
+function fill(sel,cur){
+sel.innerHTML='';
+var o=document.createElement('option');o.value='';o.textContent='ডিফল্ট ফন্ট';sel.appendChild(o);
+fonts().forEach(function(n){var p=document.createElement('option');p.value=n;p.textContent=n;if(n===cur){p.selected=true}sel.appendChild(p)});
+}
+function draw(){
+var bn=S.lang==='bn',fn=bn?S.fb:S.fe,txt=bn?S.tb:S.te;
+loadFont(fn,function(){render(bn,fn,txt)});
+}
+function render(bn,fn,txt){
+var svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',pitch=bn?18:19.5;
+var step=S.fade?S.spd/100*0.36:0,defs='',tx='';
+var family=(fn?fam(fn)+',':'')+(bn?"'Noto Sans Bengali',sans-serif":"Arial,sans-serif");
+var fs=bn?11.5:9.5;
+for(var i=0;i<14;i++){
+var y=8+i*pitch;
+if(bn){h+=ln(y,'#4a78ad')+ln(y+5,'#4a78ad')}
+else{h+=ln(y,'#7b6fc4')+ln(y+6.5,'#7b6fc4')+ln(y+13,'#d9708a')}
+if(i<13&&txt){
+var sp=0.6+i*step;
+defs+='<pattern id="d'+i+'" width="'+sp+'" height="'+sp+'" patternUnits="userSpaceOnUse"><circle cx="'+(sp/2)+'" cy="'+(sp/2)+'" r="0.19" fill="#333"/></pattern>';
+tx+='<text class="t" x="12" y="'+(y+(bn?16.2:12.7))+'" fill="url(#d'+i+')">'+esc(txt)+'</text>';
+}
+}
+h+=ln(8+14*pitch,bn?'#4a78ad':'#7b6fc4');
+svg.innerHTML='<defs>'+defs+'</defs>'+h+'<g id="g" font-family="'+family+'" font-size="'+fs+'">'+tx+'</g>';
+var t=svg.querySelector('.t');
+if(t){var w=t.getComputedTextLength();if(w>186){$('g').setAttribute('font-size',fs*186/w)}}
+}
+function ui(){
+$('tb').className=S.lang==='bn'?'p':'';
+$('te').className=S.lang==='en'?'p':'';
+$('txt').value=S.lang==='bn'?S.tb:S.te;
+$('fade').checked=S.fade;
+$('spd').value=S.spd;
+fill($('fb'),S.fb);fill($('fe'),S.fe);
+}
+$('tb').onclick=function(){S.lang='bn';save();ui();draw()};
+$('te').onclick=function(){S.lang='en';save();ui();draw()};
+$('txt').oninput=function(){S[S.lang==='bn'?'tb':'te']=this.value;save();draw()};
+$('gear').onclick=function(){var s=$('set');s.style.display=s.style.display==='block'?'none':'block'};
+$('fade').onchange=function(){S.fade=this.checked;save();draw()};
+$('spd').oninput=function(){S.spd=+this.value;save();draw()};
+$('fb').onchange=function(){S.fb=this.value;save();draw()};
+$('fe').onchange=function(){S.fe=this.value;save();draw()};
+$('addf').onclick=function(){if(A){A.addFont()}};
+$('pr').onclick=function(){if(A){A.printPage()}};
+window.onFontAdded=function(){ui();draw()};
+ui();draw();
+</script>
+</body></html>

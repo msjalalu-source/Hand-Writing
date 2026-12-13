@@ -1,0 +1,100 @@
+package com.hwpractice.app
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.provider.OpenableColumns
+import android.util.Base64
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import org.json.JSONArray
+import java.io.File
+import java.util.zip.ZipInputStream
+
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private val fontDir: File get() = File(filesDir, "fonts").apply { mkdirs() }
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        web = WebView(this)
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.addJavascriptInterface(Bridge(), "Android")
+        setContentView(web)
+        web.loadUrl("file:///android_asset/index.html")
+    }
+
+    inner class Bridge {
+        @JavascriptInterface
+        fun listFonts(): String {
+            val a = JSONArray()
+            (fontDir.listFiles() ?: emptyArray()).map { it.name }.sorted().forEach { a.put(it) }
+            return a.toString()
+        }
+
+        @JavascriptInterface
+        fun getFont(n: String): String {
+            val f = File(fontDir, File(n).name)
+            return if (f.exists()) Base64.encodeToString(f.readBytes(), Base64.NO_WRAP) else ""
+        }
+
+        @JavascriptInterface
+        fun addFont() {
+            runOnUiThread {
+                val i = Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE)
+                startActivityForResult(i, 7)
+            }
+        }
+
+        @JavascriptInterface
+        fun printPage() {
+            runOnUiThread {
+                val pm = getSystemService(Context.PRINT_SERVICE) as PrintManager
+                val a = PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                    .build()
+                pm.print("HandwritingPage", web.createPrintDocumentAdapter("HandwritingPage"), a)
+            }
+        }
+    }
+
+    @Deprecated("old api")
+    override fun onActivityResult(r: Int, c: Int, d: Intent?) {
+        super.onActivityResult(r, c, d)
+        val u = d?.data
+        if (r != 7 || c != RESULT_OK || u == null) return
+        try {
+            var name = "font"
+            contentResolver.query(u, null, null, null, null)?.use { q ->
+                if (q.moveToFirst()) {
+                    val x = q.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (x >= 0) name = q.getString(x)
+                }
+            }
+            val ins = contentResolver.openInputStream(u) ?: return
+            ins.use { s ->
+                if (name.lowercase().endsWith(".zip")) {
+                    val z = ZipInputStream(s)
+                    var e = z.nextEntry
+                    while (e != null) {
+                        val n = File(e.name).name
+                        val l = n.lowercase()
+                        if (!e.isDirectory && (l.endsWith(".ttf") || l.endsWith(".otf"))) {
+                            File(fontDir, n).outputStream().use { o -> z.copyTo(o) }
+                        }
+                        e = z.nextEntry
+                    }
+                } else {
+                    File(fontDir, File(name).name).outputStream().use { o -> s.copyTo(o) }
+                }
+            }
+            web.evaluateJavascript("onFontAdded()", null)
+        } catch (ex: Exception) {
+        }
+    }
+}
