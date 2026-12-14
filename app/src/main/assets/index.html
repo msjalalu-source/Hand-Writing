@@ -66,14 +66,91 @@ var bn=S.lang==='bn',fn=bn?S.fb:S.fe,txt=bn?S.tb:S.te;
 loadFont(fn,function(){$('txt').style.fontFamily=(fn?fam(fn)+',':'')+"'Noto Sans Bengali',sans-serif";render(bn,fn,txt)});
 }
 var X0=10;
+function skThin(a,w,h){
+var ch=1,del=[];
+while(ch){ch=0;
+for(var s=0;s<2;s++){
+del.length=0;
+for(var y=1;y<h-1;y++){for(var x=1;x<w-1;x++){
+var i=y*w+x;if(!a[i])continue;
+var p2=a[i-w],p3=a[i-w+1],p4=a[i+1],p5=a[i+w+1],p6=a[i+w],p7=a[i+w-1],p8=a[i-1],p9=a[i-w-1];
+var B=p2+p3+p4+p5+p6+p7+p8+p9;if(B<2||B>6)continue;
+var A=(p2===0&&p3===1)+(p3===0&&p4===1)+(p4===0&&p5===1)+(p5===0&&p6===1)+(p6===0&&p7===1)+(p7===0&&p8===1)+(p8===0&&p9===1)+(p9===0&&p2===1);
+if(A!==1)continue;
+if(s===0){if(p2*p4*p6!==0||p4*p6*p8!==0)continue}else{if(p2*p4*p8!==0||p2*p6*p8!==0)continue}
+del.push(i)}}
+for(var k=0;k<del.length;k++)a[del[k]]=0;
+if(del.length)ch=1}}}
+function skTrace(a,w,h){
+var nb=[-w-1,-w,-w+1,-1,1,w-1,w,w+1],ord=[1,3,4,6,0,2,5,7],seen=new Uint8Array(w*h),out=[];
+function deg(i){var c=0;for(var k=0;k<8;k++)c+=a[i+nb[k]];return c}
+function near(j,q){var dx=(j%w)-(q%w),dy=((j/w)|0)-((q/w)|0);return dx>=-1&&dx<=1&&dy>=-1&&dy<=1}
+function walk(s){var p=[s],cur=s;seen[s]=1;
+for(;;){var nx=-1,k,j;
+for(k=0;k<8;k++){j=cur+nb[ord[k]];if(a[j]&&!seen[j]){nx=j;break}}
+if(nx<0)break;
+seen[nx]=1;p.push(nx);
+for(k=0;k<8;k++){j=cur+nb[k];if(a[j]&&!seen[j]&&near(j,nx)){seen[j]=1}}
+cur=nx}
+return p}
+function pts(p){var r=[];for(var k=0;k<p.length;k++){r.push([p[k]%w,(p[k]/w)|0])}return r}
+var n=w*h,i,k,j;
+for(i=w+1;i<n-w-1;i++){if(a[i]&&!seen[i]&&deg(i)===1){out.push(pts(walk(i)))}}
+for(i=w+1;i<n-w-1;i++){if(a[i]&&!seen[i]){
+var f=walk(i),b=null;
+for(k=0;k<8;k++){j=i+nb[ord[k]];if(a[j]&&!seen[j]){b=walk(j);break}}
+if(b){b.reverse();f=b.concat(f)}
+out.push(pts(f))}}
+return out}
+function skSmooth(p){
+for(var t=0;t<2;t++){var q=[p[0]];
+for(var i=1;i<p.length-1;i++){q.push([(p[i-1][0]+p[i][0]+p[i+1][0])/3,(p[i-1][1]+p[i][1]+p[i+1][1])/3])}
+if(p.length>1)q.push(p[p.length-1]);p=q}
+return p}
+function skPaths(lines,ox,oy,R){
+var d='';
+for(var n=0;n<lines.length;n++){
+var p=lines[n];
+if(p.length<7){var cx=0,cy=0;for(var m=0;m<p.length;m++){cx+=p[m][0];cy+=p[m][1]}cx/=p.length;cy/=p.length;p=[[cx-3,cy],[cx+3,cy]]}
+else{p=skSmooth(p);var q=[];for(var i=0;i<p.length;i+=3){q.push(p[i])}if((p.length-1)%3)q.push(p[p.length-1]);p=q}
+for(var i=0;i<p.length;i++){d+=(i?'L':'M')+((p[i][0]-ox)/R).toFixed(2)+' '+((p[i][1]-oy)/R).toFixed(2)}
+}
+return d}
+var skc={};
+function skel(bn,ff,txt,tx0,lim){
+try{
+var key=[bn,ff,txt,tx0,lim].join('|');
+if(skc.k===key)return skc.v;
+var R=8,ref=bn?'ক':'x',gap=bn?13:6,up=bn?24:20,dn=bn?9:8;
+var c=document.createElement('canvas'),x=c.getContext('2d');
+x.font='100px '+ff;
+var a100=x.measureText(ref).actualBoundingBoxAscent;
+if(!(a100>0))return null;
+var f=(gap+0.3)*100/a100;
+x.font=(f*R)+'px '+ff;
+var w=x.measureText(txt).width;
+if(w>lim*R){f=f*lim*R/w;w=lim*R}
+var W=Math.ceil(w+6*R),H=Math.ceil((up+dn)*R);
+c.width=W;c.height=H;
+x=c.getContext('2d');
+x.font=(f*R)+'px '+ff;x.fillStyle='#000';x.textBaseline='alphabetic';
+x.fillText(txt,3*R,up*R);
+var d=x.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);
+for(var i=0;i<W*H;i++){a[i]=d[i*4+3]>110?1:0}
+skThin(a,W,H);
+var v={d:skPaths(skTrace(a,W,H),3*R-tx0*R,up*R,R),b:bn?18:12};
+skc={k:key,v:v};return v;
+}catch(e){return null}
+}
+
 function render(bn,fn,txt){
 var ff=(fn?fam(fn)+',':'')+(bn?"'Noto Sans Bengali',sans-serif":"Arial,sans-serif");
 var fs0=bn?11.5:9.5,lim=S.margin?180:186,svg=$('sheet');
 svg.innerHTML='<text id="pr0" font-family="'+ff+'" font-size="'+fs0+'" opacity="0">'+esc(txt||' ')+'</text>';
 var w=$('pr0').getComputedTextLength(),fs=w>lim?fs0*lim/w:fs0;
-drawAll(bn,ff,fs,txt);
+drawAll(bn,ff,fs,txt,txt?skel(bn,ff,txt,S.margin?18:12,lim):null);
 }
-function drawAll(bn,ff,fs,txt){
+function drawAll(bn,ff,fs,txt,sk){
 var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',pitch=18,top=M?20:8,tx0=M?18:12;
 X0=M?16:10;
 var step=S.fade?S.lv*0.06:0,defs='',body='',ew=(fs*0.0333).toFixed(3);
@@ -81,7 +158,7 @@ for(var i=0;i<14;i++){
 var y=top+i*pitch;
 if(bn){h+=ln(y,'#4a78ad')+ln(y+5,'#4a78ad')}
 else{h+=ln(y,'#7b6fc4')+ln(y+6,'#7b6fc4')+ln(y+12,'#d9708a')}
-if(i<13&&txt){
+if(sk&&i<13){body+='<g stroke-dasharray="1.1 '+(0.6+i*step).toFixed(2)+'"><use href="#sk" y="'+(y+sk.b)+'"/></g>'}else if(i<13&&txt){
 var sp=0.5+i*step,ty=y+(bn?16.2:11.7);
 defs+='<pattern id="d'+i+'" width="'+sp+'" height="'+sp+'" patternUnits="userSpaceOnUse"><circle cx="'+(sp/2)+'" cy="'+(sp/2)+'" r="0.17" fill="#222"/></pattern>';
 defs+='<mask id="m'+i+'" maskUnits="userSpaceOnUse" x="0" y="0" width="210" height="297"><text x="'+tx0+'" y="'+ty+'" font-family="'+ff+'" font-size="'+fs+'" fill="#fff" stroke="#000" stroke-width="'+ew+'">'+esc(txt)+'</text></mask>';
@@ -102,7 +179,7 @@ h+='<text x="16" y="'+(endY+10)+'">'+(bn?'শিক্ষকের মন্ত�
 h+='<text x="198" y="'+(endY+17)+'" text-anchor="end">'+(bn?'শিক্ষকের স্বাক্ষর ও তারিখ':"Teacher's signature and date")+'</text>';
 h+='</g>';
 }
-svg.innerHTML='<defs>'+defs+'</defs>'+h+body;
+svg.innerHTML='<defs>'+defs+(sk?'<path id="sk" d="'+sk.d+'" fill="none" stroke="#333" stroke-width="0.35" stroke-linejoin="round"/>':'')+'</defs>'+h+body;
 }
 
 function ui(){
@@ -115,7 +192,7 @@ fill($('fb'),S.fb,'bn');fill($('fe'),S.fe,'en');
 }
 $('tb').onclick=function(){S.lang='bn';save();ui();draw()};
 $('te').onclick=function(){S.lang='en';save();ui();draw()};
-$('txt').oninput=function(){S[S.lang==='bn'?'tb':'te']=this.value;save();draw()};
+var dtm;$('txt').oninput=function(){S[S.lang==='bn'?'tb':'te']=this.value;save();clearTimeout(dtm);dtm=setTimeout(draw,300)};
 $('gear').onclick=function(){var s=$('set');s.style.display=s.style.display==='block'?'none':'block'};
 $('fade').onchange=function(){S.fade=this.checked;save();draw()};
 $('mg').onchange=function(){S.margin=this.checked;save();draw()};
