@@ -28,7 +28,7 @@ body{background:#fff}
 <textarea id="txt" rows="2"></textarea>
 <div id="set">
 <label><input type="checkbox" id="fade"> নিচের লাইনে ডট কমবে</label><br><label><input type="checkbox" id="mg"> মার্জিন ও উপরে-নিচের লেখা</label>
-<div class="row">কমার গতি <input type="range" id="spd" min="0" max="100" style="flex:1"></div>
+<div class="row">ডট কমার ধাপ <button id="lvm">◀</button><b id="lvv" style="min-width:24px;text-align:center"></b><button id="lvp">▶</button></div>
 <div class="row">বাংলা ফন্ট <select id="fb"></select></div>
 <div class="row">ইংরেজি ফন্ট <select id="fe"></select></div>
 <div class="row"><button id="addf">ফন্ট যোগ করুন (ttf / otf / zip)</button></div>
@@ -37,7 +37,7 @@ body{background:#fff}
 <div id="sheetBox"><svg id="sheet" viewBox="0 0 210 297"></svg></div>
 <script>
 var A=window.Android;
-var S={lang:'bn',fade:true,margin:true,spd:50,fb:'Atma.ttf',fe:'PatrickHand.ttf',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'I love to read books and draw pictures.'};
+var S={lang:'bn',fade:true,margin:true,lv:3,fb:'Atma.ttf',fe:'PatrickHand.ttf',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'I love to read books and draw pictures.'};
 try{var sv=JSON.parse(localStorage.getItem('hw')||'{}');for(var k in sv){S[k]=sv[k]}}catch(e){}
 function save(){try{localStorage.setItem('hw',JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
@@ -62,7 +62,7 @@ fonts(l).forEach(function(n){var p=document.createElement('option');p.value=n;p.
 }
 function draw(){
 var bn=S.lang==='bn',fn=bn?S.fb:S.fe,txt=bn?S.tb:S.te;
-loadFont(fn,function(){render(bn,fn,txt)});
+loadFont(fn,function(){$('txt').style.fontFamily=(fn?fam(fn)+',':'')+"'Noto Sans Bengali',sans-serif";render(bn,fn,txt)});
 }
 var X0=10;
 function render(bn,fn,txt){
@@ -75,7 +75,7 @@ drawAll(bn,ff,fs,txt);
 function drawAll(bn,ff,fs,txt){
 var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',pitch=18,top=M?20:8,tx0=M?18:12;
 X0=M?16:10;
-var step=S.fade?S.spd/100*0.36:0,defs='',body='',ew=(fs*0.0333).toFixed(3);
+var step=S.fade?S.lv*0.06:0,defs='',body='',ew=(fs*0.0333).toFixed(3);
 for(var i=0;i<14;i++){
 var y=top+i*pitch;
 if(bn){h+=ln(y,'#4a78ad')+ln(y+5,'#4a78ad')}
@@ -109,7 +109,7 @@ $('tb').className=S.lang==='bn'?'p':'';
 $('te').className=S.lang==='en'?'p':'';
 $('txt').value=S.lang==='bn'?S.tb:S.te;
 $('fade').checked=S.fade;$('mg').checked=S.margin;
-$('spd').value=S.spd;
+$('lvv').textContent=S.lv;
 fill($('fb'),S.fb,'bn');fill($('fe'),S.fe,'en');
 }
 $('tb').onclick=function(){S.lang='bn';save();ui();draw()};
@@ -118,7 +118,8 @@ $('txt').oninput=function(){S[S.lang==='bn'?'tb':'te']=this.value;save();draw()}
 $('gear').onclick=function(){var s=$('set');s.style.display=s.style.display==='block'?'none':'block'};
 $('fade').onchange=function(){S.fade=this.checked;save();draw()};
 $('mg').onchange=function(){S.margin=this.checked;save();draw()};
-$('spd').oninput=function(){S.spd=+this.value;save();draw()};
+$('lvm').onclick=function(){if(S.lv>1){S.lv--;save();$('lvv').textContent=S.lv;draw()}};
+$('lvp').onclick=function(){if(S.lv<6){S.lv++;save();$('lvv').textContent=S.lv;draw()}};
 $('fb').onchange=function(){S.fb=this.value;save();draw()};
 $('fe').onchange=function(){S.fe=this.value;save();draw()};
 $('addf').onclick=function(){if(A){A.addFont()}};
