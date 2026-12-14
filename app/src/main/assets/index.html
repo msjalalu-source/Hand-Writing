@@ -66,19 +66,25 @@ loadFont(fn,function(){render(bn,fn,txt)});
 }
 var X0=10;
 function render(bn,fn,txt){
-var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',pitch=18,top=M?20:8;
+var ff=(fn?fam(fn)+',':'')+(bn?"'Noto Sans Bengali',sans-serif":"Arial,sans-serif");
+var fs0=bn?11.5:9.5,lim=S.margin?180:186,svg=$('sheet');
+svg.innerHTML='<text id="pr0" font-family="'+ff+'" font-size="'+fs0+'" opacity="0">'+esc(txt||' ')+'</text>';
+var w=$('pr0').getComputedTextLength(),fs=w>lim?fs0*lim/w:fs0;
+drawAll(bn,ff,fs,txt);
+}
+function drawAll(bn,ff,fs,txt){
+var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',pitch=18,top=M?20:8,tx0=M?18:12;
 X0=M?16:10;
-var step=S.fade?S.spd/100*0.36:0,defs='',tx='';
-var family=(fn?fam(fn)+',':'')+(bn?"'Noto Sans Bengali',sans-serif":"Arial,sans-serif");
-var fs=bn?11.5:9.5,tx0=M?18:12,lim=M?180:186;
+var step=S.fade?S.spd/100*0.36:0,defs='',body='',ew=(fs*0.0333).toFixed(3);
 for(var i=0;i<14;i++){
 var y=top+i*pitch;
 if(bn){h+=ln(y,'#4a78ad')+ln(y+5,'#4a78ad')}
 else{h+=ln(y,'#7b6fc4')+ln(y+6,'#7b6fc4')+ln(y+12,'#d9708a')}
 if(i<13&&txt){
-var sp=0.6+i*step;
-defs+='<pattern id="d'+i+'" width="'+sp+'" height="'+sp+'" patternUnits="userSpaceOnUse"><circle cx="'+(sp/2)+'" cy="'+(sp/2)+'" r="0.19" fill="#333"/></pattern>';
-tx+='<text class="t" x="'+tx0+'" y="'+(y+(bn?16.2:11.7))+'" fill="url(#d'+i+')">'+esc(txt)+'</text>';
+var sp=0.5+i*step,ty=y+(bn?16.2:11.7);
+defs+='<pattern id="d'+i+'" width="'+sp+'" height="'+sp+'" patternUnits="userSpaceOnUse"><circle cx="'+(sp/2)+'" cy="'+(sp/2)+'" r="0.17" fill="#222"/></pattern>';
+defs+='<mask id="m'+i+'" maskUnits="userSpaceOnUse" x="0" y="0" width="210" height="297"><text x="'+tx0+'" y="'+ty+'" font-family="'+ff+'" font-size="'+fs+'" fill="#fff" stroke="#000" stroke-width="'+ew+'">'+esc(txt)+'</text></mask>';
+body+='<rect x="0" y="'+(y-3)+'" width="210" height="'+(pitch+3)+'" fill="url(#d'+i+')" mask="url(#m'+i+')"/>';
 }
 }
 var endY=top+14*pitch;
@@ -95,9 +101,7 @@ h+='<text x="16" y="'+(endY+10)+'">'+(bn?'শিক্ষকের মন্ত�
 h+='<text x="198" y="'+(endY+17)+'" text-anchor="end">'+(bn?'শিক্ষকের স্বাক্ষর ও তারিখ':"Teacher's signature and date")+'</text>';
 h+='</g>';
 }
-svg.innerHTML='<defs>'+defs+'</defs>'+h+'<g id="g" font-family="'+family+'" font-size="'+fs+'">'+tx+'</g>';
-var t=svg.querySelector('.t');
-if(t){var w=t.getComputedTextLength();if(w>lim){$('g').setAttribute('font-size',fs*lim/w)}}
+svg.innerHTML='<defs>'+defs+'</defs>'+h+body;
 }
 
 function ui(){
