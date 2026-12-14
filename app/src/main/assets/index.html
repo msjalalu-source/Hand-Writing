@@ -29,6 +29,7 @@ body{background:#fff}
 <div id="set">
 <label><input type="checkbox" id="fade"> নিচের লাইনে ডট কমবে</label><br><label><input type="checkbox" id="mg"> মার্জিন ও উপরে-নিচের লেখা</label>
 <div class="row">ডট কমার ধাপ <button id="lvm">◀</button><b id="lvv" style="min-width:24px;text-align:center"></b><button id="lvp">▶</button></div>
+<div class="row">স্কেলের ফাঁক <button id="sgm">◀</button><b id="sgv" style="min-width:24px;text-align:center"></b><button id="sgp">▶</button></div>
 <div class="row">বাংলা ফন্ট <select id="fb"></select></div>
 <div class="row">ইংরেজি ফন্ট <select id="fe"></select></div>
 <div class="row"><button id="addf">ফন্ট যোগ করুন (ttf / otf / zip)</button></div>
@@ -37,13 +38,13 @@ body{background:#fff}
 <div id="sheetBox"><svg id="sheet" viewBox="0 0 210 297"></svg></div>
 <script>
 var A=window.Android;
-var S={lang:'bn',fade:true,margin:true,lv:3,fb:'Atma.ttf',fe:'PatrickHand.ttf',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'I love to read books and draw pictures.'};
+var S={lang:'bn',fade:true,margin:true,lv:3,sg:6,fb:'Atma.ttf',fe:'PatrickHand.ttf',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'I love to read books and draw pictures.'};
 try{var sv=JSON.parse(localStorage.getItem('hw')||'{}');for(var k in sv){S[k]=sv[k]}}catch(e){}
 function save(){try{localStorage.setItem('hw',JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function fam(n){var h=0;for(var i=0;i<n.length;i++){h=(h*31+n.charCodeAt(i))|0}return 'F'+(h>>>0)}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function ln(y,c){return '<line x1="'+X0+'" y1="'+y+'" x2="200" y2="'+y+'" stroke="'+c+'" stroke-width="0.3"/>'}
+function ln(y,c){return '<line x1="'+X0+'" y1="'+y+'" x2="200" y2="'+y+'" stroke="'+c+'" stroke-width="0.3" stroke-opacity="0.6" stroke-dasharray="1.2 '+(0.3+S.sg*0.35).toFixed(2)+'"/>'}
 var loaded={};
 function loadFont(n,cb){
 if(!n||!A||loaded[n]){cb();return}
@@ -109,7 +110,7 @@ $('tb').className=S.lang==='bn'?'p':'';
 $('te').className=S.lang==='en'?'p':'';
 $('txt').value=S.lang==='bn'?S.tb:S.te;
 $('fade').checked=S.fade;$('mg').checked=S.margin;
-$('lvv').textContent=S.lv;
+$('lvv').textContent=S.lv;$('sgv').textContent=S.sg;
 fill($('fb'),S.fb,'bn');fill($('fe'),S.fe,'en');
 }
 $('tb').onclick=function(){S.lang='bn';save();ui();draw()};
@@ -120,6 +121,8 @@ $('fade').onchange=function(){S.fade=this.checked;save();draw()};
 $('mg').onchange=function(){S.margin=this.checked;save();draw()};
 $('lvm').onclick=function(){if(S.lv>1){S.lv--;save();$('lvv').textContent=S.lv;draw()}};
 $('lvp').onclick=function(){if(S.lv<6){S.lv++;save();$('lvv').textContent=S.lv;draw()}};
+$('sgm').onclick=function(){if(S.sg>1){S.sg--;save();$('sgv').textContent=S.sg;draw()}};
+$('sgp').onclick=function(){if(S.sg<20){S.sg++;save();$('sgv').textContent=S.sg;draw()}};
 $('fb').onchange=function(){S.fb=this.value;save();draw()};
 $('fe').onchange=function(){S.fe=this.value;save();draw()};
 $('addf').onclick=function(){if(A){A.addFont()}};
