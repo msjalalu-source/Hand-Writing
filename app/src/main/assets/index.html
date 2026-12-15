@@ -139,7 +139,7 @@ x.fillText(txt,3*R,up*R);
 var d=x.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);
 for(var i=0;i<W*H;i++){a[i]=d[i*4+3]>110?1:0}
 skThin(a,W,H);
-var v={d:skPaths(skTrace(a,W,H),3*R-tx0*R,up*R,R),b:bn?18:12};
+var v={d:skPaths(skTrace(a,W,H),3*R-tx0*R,up*R,R),b:bn?(4.8+a100*f/100):12};
 skc={k:key,v:v};return v;
 }catch(e){return null}
 }
