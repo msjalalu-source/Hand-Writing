@@ -32,7 +32,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun listFonts(lang: String): String {
             val a = JSONArray()
-            val built = if (lang == "bn") listOf("KumarkhaliOMJ.ttf", "Galada.ttf", "Atma.ttf") else listOf("DancingScript.ttf", "PatrickHand.ttf", "Kalam.ttf")
+            val built = if (lang == "bn") listOf("KumarkhaliOMJ.ttf", "Galada.ttf", "Atma.ttf") else listOf("DancingScript.ttf", "PatrickHand.ttf", "Kalam.ttf", "Bustone.otf")
             built.forEach { a.put(it) }
             (fontDir.listFiles() ?: emptyArray()).map { it.name }.sorted().forEach { a.put(it) }
             return a.toString()
