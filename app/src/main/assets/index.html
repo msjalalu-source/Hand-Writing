@@ -120,9 +120,9 @@ return d}
 var skc={};
 function skel(bn,ff,txt,tx0,lim){
 try{
-var key=[bn,ff,txt,tx0,lim].join('|');
+var key=[bn,ff,txt,tx0,lim,KK()].join('|');
 if(skc.k===key)return skc.v;
-var R=8,ref=bn?'ক':'x',gap=bn?13:6,up=bn?24:20,dn=bn?9:8;
+var R=8,ref=bn?'ক':'x',gap=(bn?13:6)*KK(),up=bn?24:20,dn=bn?9:8;
 var c=document.createElement('canvas'),x=c.getContext('2d');
 x.font='100px '+ff;
 var a100=x.measureText(ref).actualBoundingBoxAscent;
@@ -139,14 +139,15 @@ x.fillText(txt,3*R,up*R);
 var d=x.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);
 for(var i=0;i<W*H;i++){a[i]=d[i*4+3]>110?1:0}
 skThin(a,W,H);
-var v={d:skPaths(skTrace(a,W,H),3*R-tx0*R,up*R,R),b:bn?(4.8+a100*f/100):12};
+var v={d:skPaths(skTrace(a,W,H),3*R-tx0*R,up*R,R),b:bn?(4.8*KK()+a100*f/100):12*KK()};
 skc={k:key,v:v};return v;
 }catch(e){return null}
 }
 
+function KK(){return S.l16?0.9375:1}
 function render(bn,fn,txt){
 var ff=(fn?fam(fn)+',':'')+(bn?"'Noto Sans Bengali',sans-serif":"Arial,sans-serif");
-var fs0=bn?11.5:9.5,lim=S.margin?180:186,svg=$('sheet');
+var fs0=(bn?11.5:9.5)*KK(),lim=S.margin?180:186,svg=$('sheet');
 svg.innerHTML='<text id="pr0" font-family="'+ff+'" font-size="'+fs0+'" opacity="0">'+esc(txt||' ')+'</text>';
 var w=$('pr0').getComputedTextLength(),fs=w>lim?fs0*lim/w:fs0;
 drawAll(bn,ff,fs,txt,txt?skel(bn,ff,txt,S.margin?18:12,lim):null);
@@ -157,10 +158,10 @@ X0=M?16:10;
 var step=S.fade?S.lv*0.06:0,defs='',body='',ew=(fs*0.0333).toFixed(3);
 for(var i=0;i<NL;i++){
 var y=top+i*pitch;
-if(bn){h+=ln(y,'#4a78ad')+ln(y+5,'#4a78ad')}
-else{h+=ln(y,'#7b6fc4')+ln(y+6,'#7b6fc4')+ln(y+12,'#d9708a')}
+if(bn){h+=ln(y,'#4a78ad')+ln(y+5*KK(),'#4a78ad')}
+else{h+=ln(y,'#7b6fc4')+ln(y+6*KK(),'#7b6fc4')+ln(y+12*KK(),'#d9708a')}
 if(sk&&i<NL-1){body+='<g stroke-dasharray="1.1 '+(0.6+i*step).toFixed(2)+'"><use href="#sk" y="'+(y+sk.b)+'"/></g>'}else if(i<NL-1&&txt){
-var sp=0.5+i*step,ty=y+(bn?16.2:11.7);
+var sp=0.5+i*step,ty=y+(bn?16.2:11.7)*KK();
 defs+='<pattern id="d'+i+'" width="'+sp+'" height="'+sp+'" patternUnits="userSpaceOnUse"><circle cx="'+(sp/2)+'" cy="'+(sp/2)+'" r="0.17" fill="#222"/></pattern>';
 defs+='<mask id="m'+i+'" maskUnits="userSpaceOnUse" x="0" y="0" width="210" height="297"><text x="'+tx0+'" y="'+ty+'" font-family="'+ff+'" font-size="'+fs+'" fill="#fff" stroke="#000" stroke-width="'+ew+'">'+esc(txt)+'</text></mask>';
 body+='<rect x="0" y="'+(y-3)+'" width="210" height="'+(pitch+3)+'" fill="url(#d'+i+')" mask="url(#m'+i+')"/>';
