@@ -152,21 +152,21 @@ var w=$('pr0').getComputedTextLength(),fs=w>lim?fs0*lim/w:fs0;
 drawAll(bn,ff,fs,txt,txt?skel(bn,ff,txt,S.margin?18:12,lim):null);
 }
 function drawAll(bn,ff,fs,txt,sk){
-var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',pitch=18,top=M?20:8,tx0=M?18:12;
+var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',pitch=16.8,top=M?20:8,tx0=M?18:12;
 X0=M?16:10;
 var step=S.fade?S.lv*0.06:0,defs='',body='',ew=(fs*0.0333).toFixed(3);
-for(var i=0;i<14;i++){
+for(var i=0;i<15;i++){
 var y=top+i*pitch;
 if(bn){h+=ln(y,'#4a78ad')+ln(y+5,'#4a78ad')}
 else{h+=ln(y,'#7b6fc4')+ln(y+6,'#7b6fc4')+ln(y+12,'#d9708a')}
-if(sk&&i<13){body+='<g stroke-dasharray="1.1 '+(0.6+i*step).toFixed(2)+'"><use href="#sk" y="'+(y+sk.b)+'"/></g>'}else if(i<13&&txt){
+if(sk&&i<14){body+='<g stroke-dasharray="1.1 '+(0.6+i*step).toFixed(2)+'"><use href="#sk" y="'+(y+sk.b)+'"/></g>'}else if(i<14&&txt){
 var sp=0.5+i*step,ty=y+(bn?16.2:11.7);
 defs+='<pattern id="d'+i+'" width="'+sp+'" height="'+sp+'" patternUnits="userSpaceOnUse"><circle cx="'+(sp/2)+'" cy="'+(sp/2)+'" r="0.17" fill="#222"/></pattern>';
 defs+='<mask id="m'+i+'" maskUnits="userSpaceOnUse" x="0" y="0" width="210" height="297"><text x="'+tx0+'" y="'+ty+'" font-family="'+ff+'" font-size="'+fs+'" fill="#fff" stroke="#000" stroke-width="'+ew+'">'+esc(txt)+'</text></mask>';
 body+='<rect x="0" y="'+(y-3)+'" width="210" height="'+(pitch+3)+'" fill="url(#d'+i+')" mask="url(#m'+i+')"/>';
 }
 }
-var endY=top+14*pitch;
+var endY=top+15*pitch;
 h+=ln(endY,bn?'#4a78ad':'#7b6fc4');
 if(M){
 var hf="'Noto Sans Bengali',Arial,sans-serif";
