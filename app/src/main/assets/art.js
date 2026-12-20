@@ -19,6 +19,23 @@ ART['ঘর']=function(){return[path([140,270],[300,110],[460,270],[140,270]),pa
 ART['ঘনক']=function(){return[path([120,220],[380,220],[380,480],[120,480],[120,220]),path([120,220],[220,120],[480,120],[380,220]),path([480,120],[480,380],[380,480])]};
 ART['ম্যান্ডালা ১']=function(){return[ring(300,300,45),petals(8,75,70),ring(300,300,170),petals(16,185,40)]};
 ART['ম্যান্ডালা ২']=function(){return[poly(8,230,3),ring(300,300,90),petals(8,30,55)]};
+var OLD=Object.keys(ART);
+function arc(cx,cy,rx,ry,a0,a1){var d=a1-a0,n=Math.max(8,Math.ceil(Math.abs(d)*Math.PI/180*Math.max(rx,ry)/5));return curve(function(t){var a=(a0+d*t)*Math.PI/180;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]},n)}
+function qd(p0,p1,p2){var n=Math.max(10,Math.ceil((Math.hypot(p1[0]-p0[0],p1[1]-p0[1])+Math.hypot(p2[0]-p1[0],p2[1]-p1[1]))/5));return curve(function(t){var u=1-t;return[u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1]]},n)}
+function box(x,y,w,h){return path([x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y])}
+function join(){var o=[];for(var i=0;i<arguments.length;i++){o=o.concat(i?arguments[i].slice(1):arguments[i])}return o}
+function star5(cx,cy,r){var v=[];for(var i=0;i<=10;i++){var a=i*Math.PI/5-Math.PI/2,q=i%2?r*0.42:r;v.push([cx+q*Math.cos(a),cy+q*Math.sin(a)])}return path.apply(null,v)}
+function sq(r,a0){var v=[];for(var i=0;i<=4;i++){var a=(a0+i*90)*Math.PI/180;v.push([300+r*Math.cos(a),300+r*Math.sin(a)])}return path.apply(null,v)}
+ART['চাঁদ ও তারা']=function(){var d=70,r1=190,r2=160,a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(r1*r1-a*a),g=Math.atan2(h,a)*180/Math.PI,g2=Math.atan2(h,a-d)*180/Math.PI,m=function(p){return p.map(function(q){return[q[0]+50,q[1]]})};return[m(join(arc(280,300,r1,r1,g,360-g),arc(280+d,300,r2,r2,360-g2,g2))),m(star5(380,300,75))]};
+ART['মসজিদ']=function(){var mn=function(c){return[path([c-22,500],[c-22,290],[c-34,290],[c-34,268],[c+34,268],[c+34,290],[c+22,290],[c+22,500]),path([c-18,268],[c-18,205]),path([c+18,268],[c+18,205]),arc(c,205,18,40,180,360),path([c,165],[c,140])]},wn=function(x){return join(path([x-15,470],[x-15,438]),arc(x,438,15,15,180,360),path([x+15,438],[x+15,470],[x-15,470]))};return[path([60,500],[540,500]),path([190,500],[190,330],[410,330],[410,500]),arc(300,330,110,95,180,360),path([300,235],[300,200]),ring(300,188,12),join(path([265,500],[265,425]),arc(300,425,35,35,180,360),path([335,425],[335,500])),wn(225),wn(375)].concat(mn(105),mn(495))};
+ART['মেহরাব']=function(){var o=join(path([150,520],[150,300]),arc(450,300,300,300,180,240),arc(150,300,300,300,300,360),path([450,300],[450,520],[150,520])),i=join(path([200,520],[200,330]),arc(400,330,200,200,180,240),arc(200,330,200,200,300,360),path([400,330],[400,520]));return[o,i,path([300,170],[300,222]),ring(300,242,20),path([90,520],[510,520])]};
+ART['ফানুস']=function(){var bx=function(y,k){var t=(y-190)/210;return k*Math.sin(Math.PI*t)},side=function(s,k,x0){return curve(function(t){return[x0+s*k*Math.sin(Math.PI*t),190+210*t]},60)},hz=function(y){return path([210-bx(y,40),y],[390+bx(y,40),y])};return[ring(300,58,18),path([300,76],[300,110]),join(path([210,170]),arc(300,170,90,60,180,360)),box(200,170,200,20),side(-1,40,210),side(1,40,390),side(-1,18,260),side(1,18,340),path([300,190],[300,400]),hz(250),hz(340),box(200,400,200,20),path([210,420],[250,470],[350,470],[390,420]),path([300,470],[300,505]),ring(300,522,15)]};
+ART['কাবা শরিফ']=function(){return[box(130,200,260,280),path([130,200],[220,150],[480,150],[390,200]),path([480,150],[480,430],[390,480]),path([130,255],[390,255]),path([130,278],[390,278]),path([390,255],[480,205]),path([390,278],[480,228]),path([290,480],[290,370],[350,370],[350,480]),path([60,480],[130,480])]};
+ART['তসবি']=function(){var o=[],i,a,bx=300,by=235,R=140;for(i=0;i<18;i++){a=(-90+i*20)*Math.PI/180;o.push(ring(bx+R*Math.cos(a),by+R*Math.sin(a),i==9?23:17))}o.push(path([300,398],[300,420]),ring(300,437,15),ring(300,470,15),path([300,485],[284,540],[316,540],[300,485]),path([300,485],[300,540]));return o};
+ART['রেহাল']=function(){var L=qd([140,250],[220,160],[300,235]),Rr=qd([460,250],[380,160],[300,235]);return[path([160,500],[195,500],[440,282],[405,282],[160,500]),path([440,500],[405,500],[160,282],[195,282],[440,500]),L,Rr,path([140,250],[140,278],[460,278],[460,250]),path([300,235],[300,278])]};
+ART['কুরআন শরিফ']=function(){var o=[],k,d,mir=function(l){return l.map(function(q){return[600-q[0],q[1]]})},tl=function(d){return qd([70,200],[190,150],[300,200]).filter(function(q,i,a){return i>=a.length*0.12&&i<=a.length*0.88}).map(function(q){return[q[0],q[1]+d]})},pg=function(){var r=[qd([70,200],[190,150],[300,200]),qd([300,420],[190,370],[70,420]),path([70,420],[70,200]),qd([70,434],[190,384],[300,434]),path([70,420],[70,434]),path([300,200],[300,434])];for(k=0;k<5;k++){r.push(tl(42+k*30))}return r},L=pg();for(k=0;k<L.length;k++){o.push(L[k]);o.push(mir(L[k]))}o.push(path([290,430],[290,495],[300,480],[310,495],[310,430]));return o};
+ART['আট কোণা তারা']=function(){return[ring(300,300,240),sq(205,-90),sq(205,-45),ring(300,300,60),ring(300,300,22)]};
+var ISL=Object.keys(ART).filter(function(n){return OLD.indexOf(n)<0});
 
 var tb=$('tb'),te=$('te'),btn=te.cloneNode(false);
 btn.id='ta';btn.textContent='আর্ট';btn.className='';
@@ -30,7 +47,7 @@ var b=document.createElement('button');b.textContent=n;
 b.onclick=function(){ART_PICK=n;drawArt()};bar.appendChild(b);
 });
 function drawArt(){
-var names=Object.keys(ART),M=S.margin,h='<rect width="210" height="297" fill="#fff"/>';
+var names=catNames(),M=S.margin,h='<rect width="210" height="297" fill="#fff"/>';
 var top=M?22:8,left=M?14:7,cw=(210-2*left)/4,rh=(M?252:280)/6,size=Math.min(cw,rh);
 var step=S.fade?S.lv*0.15:0;
 for(var r=0;r<6;r++){
@@ -49,10 +66,21 @@ $('sheet').innerHTML=h;
 Array.prototype.forEach.call(bar.children,function(b){b.className=b.textContent===ART_PICK?'p':''});
 }
 var oldRender=render;
+var ART_CAT='আকার';
+var cbar=document.createElement('div');cbar.className='row';cbar.style.display='none';
+bar.parentNode.insertBefore(cbar,bar);
+function catNames(){return ART_CAT==='ইসলামিক'?ISL:OLD}
+function fillBar(){
+bar.innerHTML='';
+['সব একসাথে'].concat(catNames()).forEach(function(n){var b=document.createElement('button');b.textContent=n;b.onclick=function(){ART_PICK=n;drawArt()};bar.appendChild(b)});
+Array.prototype.forEach.call(cbar.children,function(b){b.className=b.textContent===ART_CAT?'p':''});
+}
+['আকার','ইসলামিক'].forEach(function(c){var b=document.createElement('button');b.textContent=c;b.onclick=function(){ART_CAT=c;ART_PICK='সব একসাথে';fillBar();drawArt()};cbar.appendChild(b)});
+fillBar();
 render=function(bn,fn,txt){if(ART_ON){drawArt()}else{oldRender(bn,fn,txt)}};
 function mode(on){
 ART_ON=on;
-bar.style.display=on?'flex':'none';
+bar.style.display=on?'flex':'none';cbar.style.display=on?'flex':'none';
 $('txt').style.display=on?'none':'';
 btn.className=on?'p':'';
 if(on){tb.className='';te.className='';drawArt()}
