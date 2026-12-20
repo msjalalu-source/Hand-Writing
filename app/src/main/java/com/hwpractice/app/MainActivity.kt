@@ -57,14 +57,14 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun printPage() {
+        fun printPage(lang: String) {
             runOnUiThread {
                 val pm = getSystemService(Context.PRINT_SERVICE) as PrintManager
                 val a = PrintAttributes.Builder()
                     .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
                     .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                     .build()
-                pm.print("HandwritingPage", web.createPrintDocumentAdapter("HandwritingPage"), a)
+                val d = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()); val n = (if (lang == "bn") "হাতের_লেখার_পাতা" else "HandwritingPage") + "_" + d; pm.print(n, web.createPrintDocumentAdapter(n), a)
             }
         }
     }
