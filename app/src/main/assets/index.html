@@ -128,7 +128,7 @@ var c=document.createElement('canvas'),x=c.getContext('2d');
 x.font='100px '+ff;
 var a100=x.measureText(ref).actualBoundingBoxAscent;
 if(!(a100>0))return null;
-var f=(gap+0.3)*100/a100;
+var f=(gap+0.3)*100/a100;if(ff.indexOf(fam('DancingScript.ttf'))===0)f*=1.15;
 x.font=(f*R)+'px '+ff;
 var w=x.measureText(txt).width;
 if(w>lim*R){f=f*lim*R/w;w=lim*R}
