@@ -27,7 +27,7 @@ body{background:#fff}
 </div>
 <textarea id="txt" rows="3"></textarea>
 <div id="set">
-<label><input type="checkbox" id="fade"> নিচের লাইনে ডট কমবে</label><br><label><input type="checkbox" id="mg"> মার্জিন ও উপরে-নিচের লেখা</label><br><label><input type="checkbox" id="l16"> ১৬ লাইন (বন্ধ থাকলে ১৫ লাইন)</label>
+<label><input type="checkbox" id="fade"> নিচের লাইনে ডট কমবে</label><br><label><input type="checkbox" id="mg"> মার্জিন ও উপরে-নিচের লেখা</label><br><label><input type="checkbox" id="l16"> ১৬ লাইন (বন্ধ থাকলে ১৫ লাইন)</label><br><label><input type="checkbox" id="f1"> প্রথম লাইন ডট ছাড়া (পুরো স্পষ্ট লেখা)</label>
 <div class="row">ডট কমার ধাপ <button id="lvm">◀</button><b id="lvv" style="min-width:24px;text-align:center"></b><button id="lvp">▶</button></div>
 <div class="row">স্কেলের ফাঁক <button id="sgm">◀</button><b id="sgv" style="min-width:24px;text-align:center"></b><button id="sgp">▶</button></div>
 <div class="row">বাংলা ফন্ট <select id="fb"></select></div>
@@ -140,7 +140,7 @@ x.fillText(txt,3*R,up*R);
 var d=x.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);
 for(var i=0;i<W*H;i++){a[i]=d[i*4+3]>110?1:0}
 skThin(a,W,H);
-var v={d:skPaths(skTrace(a,W,H),3*R-tx0*R,up*R,R),b:bn?(4.8*KK()+a100*f/100):12*KK()};
+var v={f:f,d:skPaths(skTrace(a,W,H),3*R-tx0*R,up*R,R),b:bn?(4.8*KK()+a100*f/100):12*KK()};
 skc={k:key,v:v};return v;
 }catch(e){return null}
 }
@@ -161,7 +161,7 @@ for(var i=0;i<NL;i++){
 var y=top+i*pitch;
 if(bn){h+=ln(y,'#4a78ad')+ln(y+5*KK(),'#4a78ad')}
 else{h+=ln(y,'#7b6fc4')+ln(y+6*KK(),'#7b6fc4')+ln(y+12*KK(),'#d9708a')}
-if(sk&&i<NL-1){body+='<g stroke-dasharray="1.1 '+(0.6+i*step).toFixed(2)+'"><use href="#sk" y="'+(y+sk.b)+'"/></g>'}else if(i<NL-1&&txt){
+if(S.first&&i===0&&txt){body+='<text x="'+tx0+'" y="'+(sk?y+sk.b:y+(bn?16.2:11.7)*KK())+'" font-family="'+ff+'" font-size="'+(sk?sk.f:fs)+'" fill="#111">'+esc(txt)+'</text>'}else if(sk&&i<NL-1){body+='<g stroke-dasharray="1.1 '+(0.6+i*step).toFixed(2)+'"><use href="#sk" y="'+(y+sk.b)+'"/></g>'}else if(i<NL-1&&txt){
 var sp=0.5+i*step,ty=y+(bn?16.2:11.7)*KK();
 defs+='<pattern id="d'+i+'" width="'+sp+'" height="'+sp+'" patternUnits="userSpaceOnUse"><circle cx="'+(sp/2)+'" cy="'+(sp/2)+'" r="0.17" fill="#222"/></pattern>';
 defs+='<mask id="m'+i+'" maskUnits="userSpaceOnUse" x="0" y="0" width="210" height="297"><text x="'+tx0+'" y="'+ty+'" font-family="'+ff+'" font-size="'+fs+'" fill="#fff" stroke="#000" stroke-width="'+ew+'">'+esc(txt)+'</text></mask>';
@@ -189,7 +189,7 @@ function ui(){
 $('tb').className=S.lang==='bn'?'p':'';
 $('te').className=S.lang==='en'?'p':'';
 $('txt').value=S.lang==='bn'?S.tb:S.te;
-$('fade').checked=S.fade;$('mg').checked=S.margin;$('l16').checked=S.l16;
+$('fade').checked=S.fade;$('mg').checked=S.margin;$('l16').checked=S.l16;$('f1').checked=(S.first==true);
 $('lvv').textContent=S.lv;$('sgv').textContent=S.sg;
 fill($('fb'),S.fb,'bn');fill($('fe'),S.fe,'en');
 }
@@ -200,6 +200,7 @@ $('gear').onclick=function(){var s=$('set');s.style.display=s.style.display==='b
 $('fade').onchange=function(){S.fade=this.checked;save();draw()};
 $('mg').onchange=function(){S.margin=this.checked;save();draw()};
 $('l16').onchange=function(){S.l16=this.checked;save();draw()};
+$('f1').onchange=function(){S.first=this.checked;save();draw()};
 $('lvm').onclick=function(){if(S.lv>1){S.lv--;save();$('lvv').textContent=S.lv;draw()}};
 $('lvp').onclick=function(){if(S.lv<6){S.lv++;save();$('lvv').textContent=S.lv;draw()}};
 $('sgm').onclick=function(){if(S.sg>1){S.sg--;save();$('sgv').textContent=S.sg;draw()}};
