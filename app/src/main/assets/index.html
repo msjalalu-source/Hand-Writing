@@ -51,9 +51,11 @@ body{background:#fff}
 <div id="sheetBox"><div id="wrap"><svg id="sheet" viewBox="0 0 210 297"></svg><textarea id="txt" rows="1" aria-label="প্রথম লাইনের লেখা"></textarea></div></div>
 <script>
 var A=window.Android;
-var S={lang:'bn',fade:true,margin:true,lv:2,sg:6,dl:15,fb:'KumarkhaliOMJ.ttf',fe:'PlaywriteUSModernItalic.ttf',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'I love to read books and draw pictures.'};
+var S={lang:'bn',fade:true,margin:true,lv:2,sg:6,dl:15,fb:'KumarkhaliOMJ.ttf',fe:'PlaywriteUSModernItalic.ttf',tb:'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',te:'The five boxing wizards jump quickly.'};
 try{var sv=JSON.parse(localStorage.getItem('hw')||'{}');for(var k in sv){S[k]=sv[k]}}catch(e){}
 if(!S.fe||S.fe==='PatrickHand.ttf'||S.fe==='Kalam.ttf'){S.fe='PlaywriteUSModernItalic.ttf'}
+if(S.te==='I love to read books and draw pictures.')S.te='The five boxing wizards jump quickly.';
+if(S.pages)S.pages.en=S.pages.en.map(function(t){return t==='I love to read books and draw pictures.'?'The five boxing wizards jump quickly.':t});
 if(!S.k1){S.fb='KumarkhaliOMJ.ttf';S.k1=1}
 function save(){try{localStorage.setItem('hw',JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
