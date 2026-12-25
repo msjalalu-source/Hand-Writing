@@ -28,6 +28,7 @@ body{background:#fff}
 <textarea id="txt" rows="3"></textarea>
 <div id="set">
 <label><input type="checkbox" id="fade"> নিচের লাইনে ডট কমবে</label><br><label><input type="checkbox" id="mg"> মার্জিন ও উপরে-নিচের লেখা</label><br><label><input type="checkbox" id="l16"> ১৬ লাইন (বন্ধ থাকলে ১৫ লাইন)</label><br><label><input type="checkbox" id="f1"> প্রথম লাইন ডট ছাড়া (পুরো স্পষ্ট লেখা)</label>
+<div class="row">ফন্ট সাইজ <button id="fzm">◀</button><b id="fzv" style="min-width:56px;text-align:center"></b><button id="fzp">▶</button><button id="fza">অটো</button><small id="fzn"></small></div>
 <div class="row">ডট কমার ধাপ <button id="lvm">◀</button><b id="lvv" style="min-width:24px;text-align:center"></b><button id="lvp">▶</button></div>
 <div class="row">স্কেলের ফাঁক <button id="sgm">◀</button><b id="sgv" style="min-width:24px;text-align:center"></b><button id="sgp">▶</button></div>
 <div class="row">ডটসহ লাইন সংখ্যা <button id="dlm">◀</button><b id="dlv" style="min-width:24px;text-align:center"></b><button id="dlp">▶</button></div>
@@ -122,14 +123,15 @@ return d}
 var skc={};
 function skel(bn,ff,txt,tx0,lim){
 try{
-var key=[bn,ff,txt,tx0,lim,KK()].join('|');
+var key=[bn,ff,txt,tx0,lim,KK(),bn?S.pb:S.pe].join('|');
 if(skc.k===key)return skc.v;
-var R=8,ref=bn?'ক':'x',gap=(bn?13:6)*KK(),up=bn?24:20,dn=bn?9:8;
+var R=8,ref=bn?'ক':'x',gap=(bn?13:6)*KK(),up=bn?34:28,dn=bn?16:14;
 var c=document.createElement('canvas'),x=c.getContext('2d');
 x.font='100px '+ff;
 var a100=x.measureText(ref).actualBoundingBoxAscent;
 if(!(a100>0))return null;
 var f=(gap+0.3)*100/a100;if(ff.indexOf(fam('DancingScript.ttf'))===0)f*=1.15;
+var want=bn?S.pb:S.pe;if(want)f=Math.min(want*25.4/72,f*1.6);
 x.font=(f*R)+'px '+ff;
 var w=x.measureText(txt).width;
 if(w>lim*R){f=f*lim*R/w;w=lim*R}
@@ -152,8 +154,13 @@ var ff=(fn?fam(fn)+',':'')+(bn?"'Noto Sans Bengali',sans-serif":"Arial,sans-seri
 var fs0=(bn?11.5:9.5)*KK(),lim=S.margin?180:186,svg=$('sheet');
 svg.innerHTML='<text id="pr0" font-family="'+ff+'" font-size="'+fs0+'" opacity="0">'+esc(txt||' ')+'</text>';
 var w=$('pr0').getComputedTextLength(),fs=w>lim?fs0*lim/w:fs0;
-drawAll(bn,ff,fs,txt,txt?skel(bn,ff,txt,S.margin?18:12,lim):null);
+var sk=txt?skel(bn,ff,txt,S.margin?18:12,lim):null;
+showSize(sk?sk.f:0,bn?S.pb:S.pe);
+drawAll(bn,ff,sk?sk.f:fs,txt,sk);
 }
+var FZ=0;
+function showSize(f,want){FZ=Math.round(f*72/25.4);$('fzv').textContent=FZ?FZ+' pt':'-';$('fzn').textContent=(FZ&&want>FZ)?'এর বেশি আঁটছে না':''}
+function setSize(v){S[S.lang==='bn'?'pb':'pe']=v;save();draw()}
 function drawAll(bn,ff,fs,txt,sk){
 var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',NL=S.l16?16:15,pitch=252/NL,top=M?20:8,tx0=M?18:12;
 X0=M?16:10;
@@ -208,6 +215,9 @@ $('sgm').onclick=function(){if(S.sg>1){S.sg--;save();$('sgv').textContent=S.sg;d
 $('sgp').onclick=function(){if(S.sg<20){S.sg++;save();$('sgv').textContent=S.sg;draw()}};
 $('dlm').onclick=function(){if(S.dl>1){S.dl--;save();$('dlv').textContent=S.dl;draw()}};
 $('dlp').onclick=function(){if(S.dl<15){S.dl++;save();$('dlv').textContent=S.dl;draw()}};
+$('fzm').onclick=function(){if(FZ>10)setSize(FZ-1)};
+$('fzp').onclick=function(){if(FZ)setSize(FZ+1)};
+$('fza').onclick=function(){setSize(0)};
 $('fb').onchange=function(){S.fb=this.value;save();draw()};
 $('fe').onchange=function(){S.fe=this.value;save();draw()};
 $('addf').onclick=function(){if(A){A.addFont()}};
