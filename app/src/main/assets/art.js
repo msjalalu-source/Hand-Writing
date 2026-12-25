@@ -136,6 +136,7 @@ fillBar();
 render=function(bn,fn,txt){if(ART_ON){drawArt()}else{oldRender(bn,fn,txt)}};
 function mode(on){
 ART_ON=on;
+$('pg').style.display=on?'none':'';$('sel').style.display='none';
 bar.style.display=on?'flex':'none';cbar.style.display=on?'flex':'none';
 $('txt').style.display=on?'none':'';
 btn.className=on?'p':'';
