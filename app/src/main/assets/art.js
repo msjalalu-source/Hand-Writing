@@ -97,7 +97,7 @@ var tb=$('tb'),te=$('te'),btn=te.cloneNode(false);
 btn.id='ta';btn.textContent='আর্ট';btn.className='';
 te.parentNode.insertBefore(btn,te.nextSibling);
 var bar=document.createElement('div');bar.className='row';bar.style.display='none';
-tb.parentNode.parentNode.insertBefore(bar,$('txt'));
+tb.parentNode.parentNode.insertBefore(bar,$('set'));
 ['সব একসাথে'].concat(Object.keys(ART)).forEach(function(n){
 var b=document.createElement('button');b.textContent=n;
 b.onclick=function(){ART_PICK=n;drawArt()};bar.appendChild(b);
