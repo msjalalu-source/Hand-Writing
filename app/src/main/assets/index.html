@@ -214,8 +214,8 @@ h+='<line x1="14.2" y1="17" x2="14.2" y2="'+(endY+2)+'" stroke="#777" stroke-wid
 h+='<g font-family="'+hf+'" font-size="3.6" fill="#222">';
 h+='<text x="16" y="13.5" font-size="7.2">'+(bn?'নাম:':'Name:')+'</text>';
 h+='<text x="198" y="13.5" font-size="7.2" text-anchor="end">'+(bn?'তারিখ: ....................':'Date: ....................')+'</text>';
-h+='<text x="16" y="'+(endY+10)+'">'+(bn?'শিক্ষকের মন্তব্য: মোটামুটি / ভালো / খুব ভালো / চমৎকার':"Teacher's comment: Fair / Good / Very Good / Excellent")+'</text>';
-h+='<text x="198" y="'+(endY+17)+'" text-anchor="end">'+(bn?'শিক্ষকের স্বাক্ষর ও তারিখ':"Teacher's signature and date")+'</text>';
+h+='<text x="16" y="'+(endY+17)+'" font-size="5.4">'+(bn?'শিক্ষকের মন্তব্য: মোটামুটি / ভালো / খুব ভালো / চমৎকার':"Comment: Fair / Good / Very Good / Excellent")+'</text>';
+h+='<text x="198" y="'+(endY+17)+'" font-size="5.4" text-anchor="end">'+(bn?'শিক্ষকের স্বাক্ষর ও তারিখ':"Teacher's signature and date")+'</text>';
 h+='</g>';
 }
 svg.innerHTML='<defs>'+defs+sks.map(function(k,n){return k?'<path id="sk'+n+'" d="'+k.d+'" fill="none" stroke="#333" stroke-width="0.35" stroke-linejoin="round"/>':''}).join('')+'</defs>'+h+body;
