@@ -218,6 +218,8 @@ h+='<text x="16" y="'+(endY+17)+'" font-size="5.4">'+(bn?'শিক্ষকে�
 h+='<text x="198" y="'+(endY+17)+'" font-size="5.4" text-anchor="end">'+(bn?'শিক্ষকের স্বাক্ষর ও তারিখ':"Teacher's signature and date")+'</text>';
 h+='</g>';
 }
+var inf=(bn?S.fb:S.fe).replace(/\..*$/,'').slice(0,4)+' S'+((bn?S.pb:S.pe)||'A')+' D'+S.lv+' G'+S.sg+' L'+S.dl;
+h+='<text transform="translate(7.5 '+endY+') rotate(-90)" font-family="sans-serif" font-size="2.2" fill="#999">'+esc(inf)+'</text>';
 svg.innerHTML='<defs>'+defs+sks.map(function(k,n){return k?'<path id="sk'+n+'" d="'+k.d+'" fill="none" stroke="#333" stroke-width="0.35" stroke-linejoin="round"/>':''}).join('')+'</defs>'+h+body;
 }
 
