@@ -157,7 +157,7 @@ var d=x.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);
 for(var i=0;i<W*H;i++){a[i]=d[i*4+3]>110?1:0}
 skThin(a,W,H);
 var v={f:f,d:skPaths(skTrace(a,W,H),3*R-tx0*R,up*R,R),b:bn?(4.8*KK()+a100*f/100):12*KK()};
-v.h=a100*f/100;skc[key]=v;return v;
+var m=document.createElement('canvas').getContext('2d');m.font='100px '+ff;v.h=(a100+Math.max(0,m.measureText('কাকি').actualBoundingBoxDescent))*f/100;skc[key]=v;return v;
 }catch(e){return null}
 }
 
