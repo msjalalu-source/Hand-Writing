@@ -259,6 +259,17 @@ if(!S.pages){S.pages={bn:[S.tb],en:[S.te]};S.pi={bn:0,en:0}}
 if(!S.num){var G='\u2003\u2003',E='\u2003';
 var np={bn:['১২৩'+G+'৪৫৬'+G+'৭৮৯'+G+'১০','১ ২ ৩ ৪ ৫ ৬ ৭ ৮ ৯ ১০'.split(' ').join(E)],en:['123'+G+'456'+G+'789'+G+'10','1 2 3 4 5 6 7 8 9 10'.split(' ').join(E)]};
 ['bn','en'].forEach(function(l){S.pages[l].splice(1,0,np[l][0],np[l][1]);if(S.pi[l]>0)S.pi[l]+=2});S.num=1;save()}
+if(!S.p8){var P=[
+'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',
+'ঊষা ও ঐশী ঔষধ আনতে ঢাকা যায়।',
+'ঋতু আর ঈশান উঠানে ইলিশ মাছ খায়।',
+'এক অজগর গাছের ডালে ঝুলে আছে।',
+'ব্যাঙ ও বাঘ বড় ফটকের ধারে হাঁটে।',
+'মিঞা ভাই হঠাৎ দুঃখে থমকে যায়।',
+'আষাঢ়ে হরিণ ছানা চুপচাপ রং দেখে।',
+'ওই বুড়ো লোকটি ঠেলাগাড়ি ঠেলে।'];
+S.pages.bn=P.concat(S.pages.bn.filter(function(t){return t&&P.indexOf(t)<0}));
+S.pi.bn=0;S.tb=P[0];S.p8=1;save()}
 function tk(){return S.lang==='bn'?'tb':'te'}
 function pl(){return S.pages[S.lang]}
 function pageUI(){$('pgv').textContent='পাতা '+(S.pi[S.lang]+1)+' / '+pl().length;$('pgd').textContent='মুছুন';$('sel').style.display='none'}
