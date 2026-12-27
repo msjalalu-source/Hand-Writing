@@ -163,6 +163,7 @@ var m=document.createElement('canvas').getContext('2d');m.font='100px '+ff;v.h=(
 
 function KK(){return S.l16?0.9375:1}
 function wrapEn(ff,txt,lim){
+if(/^[0-9\s]+$/.test(txt))return [txt];
 var x=document.createElement('canvas').getContext('2d');x.font='100px '+ff;
 var a=x.measureText('x').actualBoundingBoxAscent;if(!(a>0))return [txt];
 var f=(6*KK()+0.3)*100/a;if(ff.indexOf(fam('DancingScript.ttf'))===0)f*=1.15;
@@ -255,6 +256,9 @@ $('fb').onchange=function(){S.fb=this.value;save();draw()};
 $('fe').onchange=function(){S.fe=this.value;save();draw()};
 $('addf').onclick=function(){if(A){A.addFont()}};
 if(!S.pages){S.pages={bn:[S.tb],en:[S.te]};S.pi={bn:0,en:0}}
+if(!S.num){var G='\u2003\u2003',E='\u2003';
+var np={bn:['১২৩'+G+'৪৫৬'+G+'৭৮৯'+G+'১০','১ ২ ৩ ৪ ৫ ৬ ৭ ৮ ৯ ১০'.split(' ').join(E)],en:['123'+G+'456'+G+'789'+G+'10','1 2 3 4 5 6 7 8 9 10'.split(' ').join(E)]};
+['bn','en'].forEach(function(l){S.pages[l].splice(1,0,np[l][0],np[l][1]);if(S.pi[l]>0)S.pi[l]+=2});S.num=1;save()}
 function tk(){return S.lang==='bn'?'tb':'te'}
 function pl(){return S.pages[S.lang]}
 function pageUI(){$('pgv').textContent='পাতা '+(S.pi[S.lang]+1)+' / '+pl().length;$('pgd').textContent='মুছুন';$('sel').style.display='none'}
