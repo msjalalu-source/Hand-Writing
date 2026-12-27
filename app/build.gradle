@@ -18,3 +18,23 @@ android {
     }
     kotlinOptions { jvmTarget = '17' }
 }
+
+def ks = System.getenv('KEYSTORE_FILE')
+def run = System.getenv('GITHUB_RUN_NUMBER') ?: '1'
+android {
+    defaultConfig {
+        versionCode run as int
+        versionName "1.0.${run}"
+    }
+    if (ks) {
+        signingConfigs {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+        buildTypes { release { signingConfig signingConfigs.release } }
+    }
+}
