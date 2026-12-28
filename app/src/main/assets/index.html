@@ -56,7 +56,7 @@ try{var sv=JSON.parse(localStorage.getItem('hw')||'{}');for(var k in sv){S[k]=sv
 if(!S.fe||S.fe==='PatrickHand.ttf'||S.fe==='Kalam.ttf'){S.fe='PlaywriteUSModernItalic.ttf'}
 if(S.te==='I love to read books and draw pictures.')S.te='The five boxing wizards jump quickly.';
 if(S.pages)S.pages.en=S.pages.en.map(function(t){return t==='I love to read books and draw pictures.'?'The five boxing wizards jump quickly.':t});
-if(!S.k2||!S.fb||S.fb==='Galada.ttf'){S.fb='Bokul.ttf';S.k2=1}
+if(!S.k2||!S.fb||S.fb==='Galada.ttf'||S.fb==='F-Hazrat-Abu-Bakar-R-Unicode-Italic.ttf'){S.fb='Bokul.ttf';S.k2=1}
 function save(){try{localStorage.setItem('hw',JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function fam(n){var h=0;for(var i=0;i<n.length;i++){h=(h*31+n.charCodeAt(i))|0}return 'F'+(h>>>0)}
