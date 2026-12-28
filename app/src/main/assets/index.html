@@ -58,6 +58,9 @@ if(S.te==='I love to read books and draw pictures.')S.te='The five boxing wizard
 if(S.pages)S.pages.en=S.pages.en.map(function(t){return t==='I love to read books and draw pictures.'?'The five boxing wizards jump quickly.':t});
 if(!S.k2||!S.fb||S.fb==='Galada.ttf'||S.fb==='F-Hazrat-Abu-Bakar-R-Unicode-Italic.ttf'){S.fb='Bokul.ttf';S.k2=1}
 function save(){try{localStorage.setItem('hw',JSON.stringify(S))}catch(e){}}
+function isNum(t){return /^\s*[0-9][0-9\s]*$/.test(t)}
+function pf(t){if(S.lang==='en'&&isNum(t))return (S.nf&&S.nf[t])||'DancingScript.ttf';return S.lang==='bn'?S.fb:S.fe}
+var CF='';
 function $(i){return document.getElementById(i)}
 function fam(n){var h=0;for(var i=0;i<n.length;i++){h=(h*31+n.charCodeAt(i))|0}return 'F'+(h>>>0)}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -78,7 +81,7 @@ sel.innerHTML='';
 fonts(l).forEach(function(n){var p=document.createElement('option');p.value=n;p.textContent=n.replace(/\.(ttf|otf)$/i,'');if(n===cur){p.selected=true}sel.appendChild(p)});
 }
 function draw(){
-var bn=S.lang==='bn',fn=bn?S.fb:S.fe,txt=bn?S.tb:S.te;
+var bn=S.lang==='bn',txt=bn?S.tb:S.te,fn=pf(txt);
 loadFont(fn,function(){$('txt').style.fontFamily=(fn?fam(fn)+',':'')+"'Noto Sans Bengali',sans-serif";render(bn,fn,txt)});
 }
 var X0=10;
@@ -172,6 +175,7 @@ txt.split(/\s+/).filter(Boolean).forEach(function(w){var t=cur?cur+' '+w:w;
 if(cur&&x.measureText(t).width*f/100>lim){out.push(cur);cur=w}else{cur=t}});
 if(cur)out.push(cur);return out.length?out:[txt]}
 function render(bn,fn,txt){
+CF=fn;
 var ff=(fn?fam(fn)+',':'')+(bn?"'Noto Sans Bengali',sans-serif":"Arial,sans-serif");
 var fs0=(bn?11.5:9.5)*KK(),lim=S.margin?180:186,svg=$('sheet');
 svg.innerHTML='<text id="pr0" font-family="'+ff+'" font-size="'+fs0+'" opacity="0">'+esc(txt||' ')+'</text>';
@@ -216,7 +220,7 @@ h+='<text font-family="'+ff+'" x="16" y="13.5" font-size="7.2">'+(bn?'নাম:
 h+='<text font-family="'+ff+'" x="198" y="13.5" font-size="7.2" text-anchor="end">'+(bn?'তারিখ: ....................':'Date: ....................')+'</text>';
 h+='</g>';
 }
-var fk=bn?S.fb:S.fe,nm={'KumarkhaliOMJ.ttf':'কুমা','Atma.ttf':'আত্মা','Bokul.ttf':'বকু','Chandrabati.ttf':'চন্দ্রা','Kalpana-UNICODE.ttf':'কল্প','Keertankhula.ttf':'কীর্ত','PlaywriteUSModernItalic.ttf':'প্লেইউ','PlaywriteEnglandItalic.ttf':'প্লেইং','DancingScript.ttf':'ড্যান্স','Bustone.otf':'বাস্টো','KGFallForYouItalic.ttf':'কেজি'}[fk]||fk.replace(/\..*$/,'').slice(0,4);
+var fk=CF,nm={'KumarkhaliOMJ.ttf':'কুমা','Atma.ttf':'আত্মা','Bokul.ttf':'বকু','Chandrabati.ttf':'চন্দ্রা','Kalpana-UNICODE.ttf':'কল্প','Keertankhula.ttf':'কীর্ত','PlaywriteUSModernItalic.ttf':'প্লেইউ','PlaywriteEnglandItalic.ttf':'প্লেইং','DancingScript.ttf':'ড্যান্স','Bustone.otf':'বাস্টো','KGFallForYouItalic.ttf':'কেজি'}[fk]||fk.replace(/\..*$/,'').slice(0,4);
 function bd(x){return String(x).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})}
 var inf=nm+' ফসা'+bd(FZ||'-')+' ড'+bd(S.lv)+' ফাঁ'+bd(S.sg)+' লা'+bd(S.dl);
 h+='<text transform="translate(7.5 '+endY+') rotate(-90)" font-family="sans-serif" font-size="2.2" fill="#999">'+esc(inf)+'</text>';
@@ -229,12 +233,12 @@ $('te').className=S.lang==='en'?'p':'';
 $('txt').value=S.lang==='bn'?S.tb:S.te;
 $('fade').checked=S.fade;$('mg').checked=S.margin;$('l16').checked=S.l16;$('f1').checked=(S.first==true);
 $('lvv').textContent=S.lv;$('sgv').textContent=S.sg;$('dlv').textContent=S.dl;
-fill($('fb'),S.fb,'bn');fill($('fe'),S.fe,'en');
+fill($('fb'),S.fb,'bn');fill($('fe'),S.lang==='en'?pf(S.te):S.fe,'en');
 pageUI();
 }
 $('tb').onclick=function(){S.lang='bn';save();ui();draw()};
 $('te').onclick=function(){S.lang='en';save();ui();draw()};
-var dtm;$('txt').oninput=function(){S[tk()]=this.value;pl()[S.pi[S.lang]]=this.value;save();clearTimeout(dtm);dtm=setTimeout(draw,300)};
+var dtm;$('txt').oninput=function(){var o=S[tk()];if(S.lang==='en'&&S.nf&&S.nf[o]&&isNum(this.value)){S.nf[this.value]=S.nf[o]}S[tk()]=this.value;pl()[S.pi[S.lang]]=this.value;save();if(S.lang==='en'){fill($('fe'),pf(this.value),'en')}clearTimeout(dtm);dtm=setTimeout(draw,300)};
 $('txt').onclick=function(){var t=this;t.selectionStart=t.selectionEnd=t.value.length};
 $('txt').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();this.blur()}};
 $('gear').onclick=function(){var s=$('set');s.style.display=s.style.display==='block'?'none':'block'};
@@ -252,7 +256,7 @@ $('fzm').onclick=function(){if(FZ>10)setSize(FZ-1)};
 $('fzp').onclick=function(){if(FZ)setSize(FZ+1)};
 $('fza').onclick=function(){setSize(0)};
 $('fb').onchange=function(){S.fb=this.value;save();draw()};
-$('fe').onchange=function(){S.fe=this.value;save();draw()};
+$('fe').onchange=function(){if(S.lang==='en'&&isNum(S.te)){S.nf=S.nf||{};S.nf[S.te]=this.value}else{S.fe=this.value}save();draw()};
 $('addf').onclick=function(){if(A){A.addFont()}};
 if(!S.pages){S.pages={bn:[S.tb],en:[S.te]};S.pi={bn:0,en:0}}
 if(!S.num){var G='\u2003\u2003',E='\u2003';
@@ -279,12 +283,15 @@ $('pgn').onclick=function(){pl().push('');go(pl().length-1);$('txt').focus()};
 $('pgd').onclick=function(){var b=this;if(b.textContent==='মুছুন'){b.textContent='নিশ্চিত?';setTimeout(function(){b.textContent='মুছুন'},3000);return}
 var l=pl();l.splice(S.pi[S.lang],1);if(!l.length)l.push('');go(S.pi[S.lang])};
 function doPrint(list){
+var q=(list||[]).map(function(i){return pf(pl()[i])});
+(function nx(){if(q.length){loadFont(q.shift(),nx)}else{printNow(list)}})()}
+function printNow(list){
 var box=$('printBox');box.innerHTML='';document.body.className='';
-if(list){var bn=S.lang==='bn',fn=bn?S.fb:S.fe;
-list.forEach(function(i,k){render(bn,fn,pl()[i]);
+if(list){var bn=S.lang==='bn';
+list.forEach(function(i,k){render(bn,pf(pl()[i]),pl()[i]);
 var h=$('sheet').innerHTML.replace(/(id="|href="#|url\(#)(sk\d+|d\d+|m\d+)(?=[")])/g,'$1$2_'+k);
 box.insertAdjacentHTML('beforeend','<svg viewBox="0 0 210 297">'+h+'</svg>')});
-render(bn,fn,S[tk()]);document.body.className='multi'}
+render(bn,pf(S[tk()]),S[tk()]);document.body.className='multi'}
 if(A){A.printPage(S.lang)}}
 $('pr').onclick=function(){
 if(ART_ON||pl().length<2){doPrint(null);return}
