@@ -60,7 +60,24 @@ if(!S.k2||!S.fb||S.fb==='Galada.ttf'||S.fb==='F-Hazrat-Abu-Bakar-R-Unicode-Itali
 function save(){try{localStorage.setItem('hw',JSON.stringify(S))}catch(e){}}
 function isNum(t){return /^\s*[0-9০-৯][0-9০-৯\s]*$/.test(t)}
 function pf(t){if(isNum(t))return (S.nf&&S.nf[t])||(S.lang==='bn'?'KumarkhaliOMJ.ttf':'DancingScript.ttf');return S.lang==='bn'?S.fb:S.fe}
-var CF='';
+var CF='',ED=-1;
+function fsz(bn,ff){var c=document.createElement('canvas').getContext('2d');c.font='100px '+ff;
+var a=c.measureText(bn?'ক':'x').actualBoundingBoxAscent;if(!(a>0))return null;
+var f=((bn?13:6)*KK()+0.3)*100/a;if(ff.indexOf(fam('DancingScript.ttf'))===0)f*=1.15;
+var want=bn?S.pb:S.pe;if(want)f=Math.min(want*25.4/72,f*1.6);return{c:c,k:f/100}}
+function solo(i){var t=pl()[i];return i===ED||!t.trim()||isNum(t)}
+function groups(){var bn=S.lang==='bn',m=fsz(bn,lff(bn)),lim=S.margin?180:186,l=pl(),g=[],i=0;
+while(i<l.length){var a=[i],t=l[i].trim();
+if(m&&!solo(i)){for(var j=i+1;j<l.length&&!solo(j);j++){var n=t+' '+l[j].trim();if(m.c.measureText(n).width*m.k>lim)break;t=n;a.push(j)}}
+g.push({ids:a,text:a.length>1?t:l[i]});i+=a.length}
+return g}
+function gi(g,i){for(var k=0;k<g.length;k++){if(g[k].ids.indexOf(i)>=0)return k}return 0}
+function gtx(i){var g=groups();return g[gi(g,i)].text}
+function sync(){var g=groups(),k=gi(g,S.pi[S.lang]),x=g[k],m=x.ids.length>1,t=$('txt');
+t.readOnly=m;if(document.activeElement!==t)t.value=x.text;
+$('pgv').textContent='পাতা '+(k+1)+' / '+g.length+(m?' (জোড়া)':'');
+$('pgd').style.display=m?'none':'';return x.text}
+function step(d){var g=groups(),k=Math.max(0,Math.min(g.length-1,gi(g,S.pi[S.lang])+d));go(g[k].ids[0])}
 function lff(bn){var f=bn?S.fb:S.fe;return (f?fam(f)+',':'')+(bn?"'Noto Sans Bengali',sans-serif":"Arial,sans-serif")}
 function $(i){return document.getElementById(i)}
 function fam(n){var h=0;for(var i=0;i<n.length;i++){h=(h*31+n.charCodeAt(i))|0}return 'F'+(h>>>0)}
@@ -83,7 +100,7 @@ fonts(l).forEach(function(n){var p=document.createElement('option');p.value=n;p.
 }
 function draw(){
 var bn=S.lang==='bn',txt=bn?S.tb:S.te,fn=pf(txt);
-loadFont(bn?S.fb:S.fe,function(){loadFont(fn,function(){$('txt').style.fontFamily=(fn?fam(fn)+',':'')+"'Noto Sans Bengali',sans-serif";render(bn,fn,txt)})});
+loadFont(bn?S.fb:S.fe,function(){loadFont(fn,function(){$('txt').style.fontFamily=(fn?fam(fn)+',':'')+"'Noto Sans Bengali',sans-serif";if(!window.ART_ON)txt=sync();render(bn,fn,txt)})});
 }
 var X0=10;
 function skThin(a,w,h){
@@ -241,6 +258,8 @@ $('tb').onclick=function(){S.lang='bn';save();ui();draw()};
 $('te').onclick=function(){S.lang='en';save();ui();draw()};
 var dtm;$('txt').oninput=function(){var o=S[tk()];if(S.nf&&S.nf[o]&&isNum(this.value)){S.nf[this.value]=S.nf[o]}S[tk()]=this.value;pl()[S.pi[S.lang]]=this.value;save();fill($(S.lang==='bn'?'fb':'fe'),pf(this.value),S.lang);clearTimeout(dtm);dtm=setTimeout(draw,300)};
 $('txt').onclick=function(){var t=this;t.selectionStart=t.selectionEnd=t.value.length};
+$('txt').onfocus=function(){if(!this.readOnly)ED=S.pi[S.lang]};
+$('txt').onblur=function(){if(ED>=0){ED=-1;draw()}};
 $('txt').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();this.blur()}};
 $('gear').onclick=function(){var s=$('set');s.style.display=s.style.display==='block'?'none':'block'};
 $('fade').onchange=function(){S.fade=this.checked;save();draw()};
@@ -274,13 +293,39 @@ if(!S.p8){var P=[
 'ওই বুড়ো লোকটি ঠেলাগাড়ি ঠেলে।'];
 S.pages.bn=P.concat(S.pages.bn.filter(function(t){return t&&P.indexOf(t)<0}));
 S.pi.bn=0;S.tb=P[0];S.p8=1;save()}
+if(!S.p9){var Q=[
+'ঊষা ও ঐশী ঔষধ পেতে ঢাকা যায়।',
+'ঋতুর বন্ধু ঈদে আনন্দ পেল।',
+'অঙ্কের শিক্ষক এই গল্প বলেছে।',
+'আষাঢ়ে বর্ষায় ব্যাঙ ডাকে।',
+'ক্লান্ত ছোট্ট শিশু হঠাৎ দুঃখ পেল।',
+'চঞ্চল ছাত্রটি প্রশ্ন শোনে।',
+'মিঞা ভাই ঝড়ে আম্রপাতা দেখে।',
+'বিজ্ঞানী যন্ত্র আবিষ্কার ভালোবাসে।',
+'স্কুলের উদ্যানে পদ্ম ফোটে।',
+'গ্রীষ্মে স্বাধীন পতাকা উজ্জ্বল।',
+'এই ধন্য মেয়ে ঠান্ডায় কম্বল দেয়।',
+'পণ্ডিতের উত্তর স্পষ্ট ও শুদ্ধ।',
+'মল্লিকা ইচ্ছামতো রং দিয়ে চিহ্ন আঁকে।',
+'ঘাটের পথ কর্দমাক্ত, আস্তে হাঁটো।'];
+var O=[
+'আমি পড়তে ও ছবি আঁকতে ভালোবাসি।',
+'ঊষা ও ঐশী ঔষধ আনতে ঢাকা যায়।',
+'ঋতু আর ঈশান উঠানে ইলিশ মাছ খায়।',
+'এক অজগর গাছের ডালে ঝুলে আছে।',
+'ব্যাঙ ও বাঘ বড় ফটকের ধারে হাঁটে।',
+'মিঞা ভাই হঠাৎ দুঃখে থমকে যায়।',
+'আষাঢ়ে হরিণ ছানা চুপচাপ রং দেখে।',
+'ওই বুড়ো লোকটি ঠেলাগাড়ি ঠেলে।'];
+S.pages.bn=Q.concat(S.pages.bn.filter(function(t){return t&&O.indexOf(t)<0&&Q.indexOf(t)<0}));
+S.pi.bn=0;S.tb=Q[0];S.p9=1;save()}
 function tk(){return S.lang==='bn'?'tb':'te'}
 function pl(){return S.pages[S.lang]}
 function pageUI(){$('pgv').textContent='পাতা '+(S.pi[S.lang]+1)+' / '+pl().length;$('pgd').textContent='মুছুন';$('sel').style.display='none'}
 function go(i){var l=pl();S.pi[S.lang]=Math.max(0,Math.min(l.length-1,i));S[tk()]=l[S.pi[S.lang]];save();ui();draw()}
-$('pgm').onclick=function(){go(S.pi[S.lang]-1)};
-$('pgp').onclick=function(){go(S.pi[S.lang]+1)};
-$('pgn').onclick=function(){pl().push('');go(pl().length-1);$('txt').focus()};
+$('pgm').onclick=function(){step(-1)};
+$('pgp').onclick=function(){step(1)};
+$('pgn').onclick=function(){pl().push('');go(pl().length-1);$('txt').readOnly=false;$('txt').focus()};
 $('pgd').onclick=function(){var b=this;if(b.textContent==='মুছুন'){b.textContent='নিশ্চিত?';setTimeout(function(){b.textContent='মুছুন'},3000);return}
 var l=pl();l.splice(S.pi[S.lang],1);if(!l.length)l.push('');go(S.pi[S.lang])};
 function doPrint(list){
@@ -289,15 +334,15 @@ var q=(list||[]).map(function(i){return pf(pl()[i])}).concat([S.lang==='bn'?S.fb
 function printNow(list){
 var box=$('printBox');box.innerHTML='';document.body.className='';
 if(list){var bn=S.lang==='bn';
-list.forEach(function(i,k){render(bn,pf(pl()[i]),pl()[i]);
+list.forEach(function(i,k){var y=gtx(i);render(bn,pf(y),y);
 var h=$('sheet').innerHTML.replace(/(id="|href="#|url\(#)(sk\d+|d\d+|m\d+)(?=[")])/g,'$1$2_'+k);
 box.insertAdjacentHTML('beforeend','<svg viewBox="0 0 210 297">'+h+'</svg>')});
-render(bn,pf(S[tk()]),S[tk()]);document.body.className='multi'}
+var z=gtx(S.pi[S.lang]);render(bn,pf(z),z);document.body.className='multi'}
 if(A){A.printPage(S.lang)}}
 $('pr').onclick=function(){
-if(ART_ON||pl().length<2){doPrint(null);return}
+var G=ART_ON?[]:groups();if(G.length<2){doPrint(null);return}
 var w=$('sll');w.innerHTML='';
-pl().forEach(function(t,i){var l=document.createElement('label'),c=document.createElement('input');l.style.cssText='display:block;padding:6px 0';c.type='checkbox';c.checked=i===S.pi[S.lang];c.value=i;l.appendChild(c);l.appendChild(document.createTextNode(' পাতা '+(i+1)+': '+(t||'(ফাঁকা)').slice(0,30)));w.appendChild(l)});
+G.forEach(function(x,k){var i=x.ids[0],t=x.text,l=document.createElement('label'),c=document.createElement('input');l.style.cssText='display:block;padding:6px 0';c.type='checkbox';c.checked=x.ids.indexOf(S.pi[S.lang])>=0;c.value=i;l.appendChild(c);l.appendChild(document.createTextNode(' পাতা '+(k+1)+': '+(t||'(ফাঁকা)').slice(0,30)));w.appendChild(l)});
 $('sel').style.display='block'};
 function boxes(){return Array.prototype.slice.call($('sll').querySelectorAll('input'))}
 $('sla').onclick=function(){boxes().forEach(function(c){c.checked=true})};
