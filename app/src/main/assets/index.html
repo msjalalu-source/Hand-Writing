@@ -208,10 +208,11 @@ drawAll(bn,ff,sk?sk.f:fs,parts,sks);
 var FZ=0;
 function showSize(f,want){FZ=Math.round(f*72/25.4);$('fzv').textContent=FZ?FZ+' pt':'-';$('fzn').textContent=(FZ&&want>FZ)?'এর বেশি আঁটছে না':''}
 function setSize(v){S[S.lang==='bn'?'pb':'pe']=v;save();draw()}
+function pnum(i){var t=String(i+1);if(S.lang==='bn')t=t.replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]});return '- '+t+' -'}
 function drawAll(bn,ff,fs0,parts,sks){
 var sk0=sks[0];
-var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',NL=S.l16?16:15,pitch=252/NL,top=M?20:8,tx0=M?18:12;
-if(bn&&sk0){pitch=Math.max(9,4.8*KK()+sk0.h);NL=Math.floor(252/pitch)}
+var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',NL=S.l16?16:15,pitch=264/NL,top=M?20:8,tx0=M?18:12;
+if(bn&&sk0){pitch=Math.max(9,4.8*KK()+sk0.h);NL=Math.floor(264/pitch);pitch=264/NL}
 X0=M?16:10;
 var step=S.fade?S.lv*0.06:0,defs='',body='';
 for(var i=0;i<NL;i++){
@@ -228,6 +229,7 @@ body+='<rect x="0" y="'+(y-3)+'" width="210" height="'+(pitch+3)+'" fill="url(#d
 var endY=top+NL*pitch;
 $('txt').style.top=((top-2)/297*100)+'%';$('txt').style.height=(pitch/297*100)+'%';
 h+=ln(endY,bn?'#4a78ad':'#7b6fc4');
+h+='<text class="pgno" x="105" y="291" font-family="sans-serif" font-size="4.2" text-anchor="middle" fill="#222">'+pnum(S.pi[S.lang])+'</text>';
 if(M){
 var hf="'Noto Sans Bengali',Arial,sans-serif";
 h+='<line x1="10" y1="17" x2="200" y2="17" stroke="#777" stroke-width="0.3"/>';
@@ -338,6 +340,7 @@ list.forEach(function(i,k){var y=gtx(i);render(bn,pf(y),y);
 var h=$('sheet').innerHTML.replace(/(id="|href="#|url\(#)(sk\d+|d\d+|m\d+)(?=[")])/g,'$1$2_'+k);
 box.insertAdjacentHTML('beforeend','<svg viewBox="0 0 210 297">'+h+'</svg>')});
 var z=gtx(S.pi[S.lang]);render(bn,pf(z),z);document.body.className='multi'}
+if(list){var q=$('printBox').querySelectorAll('.pgno');list.forEach(function(i,k){if(q[k])q[k].textContent=pnum(i)})}
 if(A){A.printPage(S.lang)}}
 $('pr').onclick=function(){
 var G=ART_ON?[]:groups();if(G.length<2){doPrint(null);return}
