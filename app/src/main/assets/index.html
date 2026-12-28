@@ -216,7 +216,9 @@ h+='<text x="16" y="13.5" font-size="7.2">'+(bn?'নাম:':'Name:')+'</text>';
 h+='<text x="198" y="13.5" font-size="7.2" text-anchor="end">'+(bn?'তারিখ: ....................':'Date: ....................')+'</text>';
 h+='</g>';
 }
-var inf=(bn?S.fb:S.fe).replace(/\..*$/,'').slice(0,4)+' S'+((bn?S.pb:S.pe)||'A')+' D'+S.lv+' G'+S.sg+' L'+S.dl;
+var fk=bn?S.fb:S.fe,nm={'KumarkhaliOMJ.ttf':'কুমা','Atma.ttf':'আত্মা','Bokul.ttf':'বকু','Chandrabati.ttf':'চন্দ্রা','Kalpana-UNICODE.ttf':'কল্প','Keertankhula.ttf':'কীর্ত','PlaywriteUSModernItalic.ttf':'প্লেইউ','PlaywriteEnglandItalic.ttf':'প্লেইং','DancingScript.ttf':'ড্যান্স','Bustone.otf':'বাস্টো','KGFallForYouItalic.ttf':'কেজি'}[fk]||fk.replace(/\..*$/,'').slice(0,4);
+function bd(x){return String(x).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})}
+var inf=nm+' ফসা'+bd(FZ||'-')+' ড'+bd(S.lv)+' ফাঁ'+bd(S.sg)+' লা'+bd(S.dl);
 h+='<text transform="translate(7.5 '+endY+') rotate(-90)" font-family="sans-serif" font-size="2.2" fill="#999">'+esc(inf)+'</text>';
 svg.innerHTML='<defs>'+defs+sks.map(function(k,n){return k?'<path id="sk'+n+'" d="'+k.d+'" fill="none" stroke="#333" stroke-width="0.35" stroke-linejoin="round"/>':''}).join('')+'</defs>'+h+body;
 }
