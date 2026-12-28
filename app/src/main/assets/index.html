@@ -212,8 +212,8 @@ h+='<line x1="10" y1="17" x2="200" y2="17" stroke="#777" stroke-width="0.3"/>';
 h+='<line x1="13" y1="17" x2="13" y2="'+(endY+2)+'" stroke="#777" stroke-width="0.3"/>';
 h+='<line x1="14.2" y1="17" x2="14.2" y2="'+(endY+2)+'" stroke="#777" stroke-width="0.3"/>';
 h+='<g font-family="'+hf+'" font-size="3.6" fill="#222">';
-h+='<text x="16" y="13.5" font-size="7.2">'+(bn?'নাম:':'Name:')+'</text>';
-h+='<text x="198" y="13.5" font-size="7.2" text-anchor="end">'+(bn?'তারিখ: ....................':'Date: ....................')+'</text>';
+h+='<text font-family="'+ff+'" x="16" y="13.5" font-size="7.2">'+(bn?'নাম:':'Name:')+'</text>';
+h+='<text font-family="'+ff+'" x="198" y="13.5" font-size="7.2" text-anchor="end">'+(bn?'তারিখ: ....................':'Date: ....................')+'</text>';
 h+='</g>';
 }
 var fk=bn?S.fb:S.fe,nm={'KumarkhaliOMJ.ttf':'কুমা','Atma.ttf':'আত্মা','Bokul.ttf':'বকু','Chandrabati.ttf':'চন্দ্রা','Kalpana-UNICODE.ttf':'কল্প','Keertankhula.ttf':'কীর্ত','PlaywriteUSModernItalic.ttf':'প্লেইউ','PlaywriteEnglandItalic.ttf':'প্লেইং','DancingScript.ttf':'ড্যান্স','Bustone.otf':'বাস্টো','KGFallForYouItalic.ttf':'কেজি'}[fk]||fk.replace(/\..*$/,'').slice(0,4);
