@@ -61,6 +61,7 @@ function save(){try{localStorage.setItem('hw',JSON.stringify(S))}catch(e){}}
 function isNum(t){return /^\s*[0-9০-৯][0-9০-৯\s]*$/.test(t)}
 function pf(t){if(isNum(t))return (S.nf&&S.nf[t])||(S.lang==='bn'?'KumarkhaliOMJ.ttf':'DancingScript.ttf');return S.lang==='bn'?S.fb:S.fe}
 var CF='';
+function lff(bn){var f=bn?S.fb:S.fe;return (f?fam(f)+',':'')+(bn?"'Noto Sans Bengali',sans-serif":"Arial,sans-serif")}
 function $(i){return document.getElementById(i)}
 function fam(n){var h=0;for(var i=0;i<n.length;i++){h=(h*31+n.charCodeAt(i))|0}return 'F'+(h>>>0)}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -82,7 +83,7 @@ fonts(l).forEach(function(n){var p=document.createElement('option');p.value=n;p.
 }
 function draw(){
 var bn=S.lang==='bn',txt=bn?S.tb:S.te,fn=pf(txt);
-loadFont(fn,function(){$('txt').style.fontFamily=(fn?fam(fn)+',':'')+"'Noto Sans Bengali',sans-serif";render(bn,fn,txt)});
+loadFont(bn?S.fb:S.fe,function(){loadFont(fn,function(){$('txt').style.fontFamily=(fn?fam(fn)+',':'')+"'Noto Sans Bengali',sans-serif";render(bn,fn,txt)})});
 }
 var X0=10;
 function skThin(a,w,h){
@@ -216,8 +217,8 @@ h+='<line x1="10" y1="17" x2="200" y2="17" stroke="#777" stroke-width="0.3"/>';
 h+='<line x1="13" y1="17" x2="13" y2="'+(endY+2)+'" stroke="#777" stroke-width="0.3"/>';
 h+='<line x1="14.2" y1="17" x2="14.2" y2="'+(endY+2)+'" stroke="#777" stroke-width="0.3"/>';
 h+='<g font-family="'+hf+'" font-size="3.6" fill="#222">';
-h+='<text font-family="'+ff+'" x="16" y="13.5" font-size="7.2">'+(bn?'নাম:':'Name:')+'</text>';
-h+='<text font-family="'+ff+'" x="198" y="13.5" font-size="7.2" text-anchor="end">'+(bn?'তারিখ: ....................':'Date: ....................')+'</text>';
+h+='<text font-family="'+lff(bn)+'" x="16" y="13.5" font-size="7.2">'+(bn?'নাম:':'Name:')+'</text>';
+h+='<text font-family="'+lff(bn)+'" x="198" y="13.5" font-size="7.2" text-anchor="end">'+(bn?'তারিখ: ....................':'Date: ....................')+'</text>';
 h+='</g>';
 }
 var fk=CF,nm={'KumarkhaliOMJ.ttf':'কুমা','Atma.ttf':'আত্মা','Bokul.ttf':'বকু','Chandrabati.ttf':'চন্দ্রা','Kalpana-UNICODE.ttf':'কল্প','Keertankhula.ttf':'কীর্ত','PlaywriteUSModernItalic.ttf':'প্লেইউ','PlaywriteEnglandItalic.ttf':'প্লেইং','DancingScript.ttf':'ড্যান্স','Bustone.otf':'বাস্টো','KGFallForYouItalic.ttf':'কেজি'}[fk]||fk.replace(/\..*$/,'').slice(0,4);
@@ -283,7 +284,7 @@ $('pgn').onclick=function(){pl().push('');go(pl().length-1);$('txt').focus()};
 $('pgd').onclick=function(){var b=this;if(b.textContent==='মুছুন'){b.textContent='নিশ্চিত?';setTimeout(function(){b.textContent='মুছুন'},3000);return}
 var l=pl();l.splice(S.pi[S.lang],1);if(!l.length)l.push('');go(S.pi[S.lang])};
 function doPrint(list){
-var q=(list||[]).map(function(i){return pf(pl()[i])});
+var q=(list||[]).map(function(i){return pf(pl()[i])}).concat([S.lang==='bn'?S.fb:S.fe]);
 (function nx(){if(q.length){loadFont(q.shift(),nx)}else{printNow(list)}})()}
 function printNow(list){
 var box=$('printBox');box.innerHTML='';document.body.className='';
