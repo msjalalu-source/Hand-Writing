@@ -214,6 +214,7 @@ var sk0=sks[0];
 var M=S.margin,svg=$('sheet'),h='<rect width="210" height="297" fill="#fff"/>',NL=S.l16?16:15,pitch=264/NL,top=M?20:8,tx0=M?18:12;
 if(bn&&sk0){pitch=Math.max(9,4.8*KK()+sk0.h);NL=Math.floor(264/pitch);pitch=264/NL}
 X0=M?16:10;
+NL=Math.min(NL,20);window.HWNL=NL;
 var step=S.fade?S.lv*0.06:0,defs='',body='';
 for(var i=0;i<NL;i++){
 var y=top+i*pitch,j=i%parts.length,txt=parts[j],sk=sks[j],fs=sk?sk.f:fs0,ew=(fs*0.0333).toFixed(3);
@@ -356,4 +357,5 @@ ui();draw();
 </script>
 <script src="art.js"></script>
 <script src="practice.js"></script>
+<script src="defaults.js"></script>
 </body></html>
